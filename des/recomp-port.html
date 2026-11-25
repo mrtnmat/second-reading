@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Recomp port · Second Reading</title>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<header class="site"><a class="name" href="../index.html">Second Reading</a>
+<a href="../all.html">All pages</a><a href="../categories.html">Categories</a>
+<a href="../recent.html">Recent changes</a><a href="../wanted.html">Wanted pages</a></header>
+<main>
+<h1>Recomp port</h1>
+<p class="meta"><a href="index.html">Demon&#x27;s Souls</a> · revised 2026-11-25 · <span class="draft">draft</span></p>
+<p class="lede">The native Windows build of Demon&#x27;s Souls (US v1.00) made by static recompilation with ps3recomp, from timboat&#x27;s port. Our reference and test bench.</p>
+<p><a href="https://github.com/timboat/demons-souls-recomp">timboat/demons-souls-recomp</a> turns the PS3 program into C with ps3recomp (<a href="../general/static-recompilation.html" title="Translating a program&#x27;s machine code for one processor into source code for another, ahead of time, and compiling that.">static recompilation</a>) and compiles it for Windows. Every PPU function becomes a C function <code>func_XXXXXXXX(ppu_context*)</code>; SPU programs and SPURS jobs are lifted the same way. The result plays the game natively, with no emulator. A second public port (JonathanDC64) exists; we build timboat&#x27;s.</p>
+<h2 id="build-2026-11-02-measured">Build (2026-11-02) <span class="badge measured" title="Predicted from the code, then checked in the running game">measured</span></h2>
+<div class="table"><table><thead><tr><th>Step</th><th>What</th></tr></thead><tbody><tr><td>Toolchain</td><td>Visual Studio 18, clang-cl 23.1.1 + lld-link, CMake + Ninja; RPCS3 only to decrypt <code>EBOOT.BIN</code></td></tr><tr><td>Setup</td><td>extract the ISO (12,511 files), decrypt the EBOOT (SHA-256 matches the tested ELF), ps3recomp at commit <code>4e8f3ca</code> + the port&#x27;s patch</td></tr><tr><td>Lift</td><td>about 94,000 PPU functions, the SPU programs and SPURS jobs; then <code>patches/lifted-code.patch</code></td></tr><tr><td>Compile</td><td>Ninja, 315 steps; 9 minutes on 12 logical CPUs</td></tr><tr><td>Result</td><td><code>DemonsSoulsRecomp.exe</code>, 293 MB</td></tr></tbody></table></div>
+<p>The setup&#x27;s prompts fail on end of input, so it runs non-interactively with stdin from an empty file. Linking with <code>/DEBUG</code> gives a PDB naming every <code>func_XXXXXXXX</code> and the runtime globals (such as <code>vm_base</code>), without recompiling.</p>
+<h2 id="what-the-lifted-code-is">What the lifted code is</h2>
+<ul><li>Register-level C: <code>ctx-&gt;gpr[3] = ...</code>. In a lifted function <code>rcx</code> is the <code>ppu_context</code>: <code>gpr[n]</code> at +8·n, <code>fpr[n]</code> at +0x100 + 8·n, <code>lr</code> at +0x408. Guest memory is <code>vm_base + address</code>, big-endian.</li><li>130 files, 444 MB of C for 73,295 functions (ps3recomp&#x27;s split of the EBOOT; see <a href="../des/code-map.html" title="The US EBOOT holds 73,295 functions in 25.4 MB of PPU code with no symbols: about 9 MB is the game itself, the rest is the Dantelion engine, Havok, FFX effects and Lua.">Code map</a>). It runs as a reference; it doesn&#x27;t read as source.</li><li>Byte-reversed and vector loads (<code>VM_RAW_LD</code>, <code>vm_raw_ld16</code>: 56,982 and 154 sites) read guest memory directly; our probe patch routes them through the read watch while a diagnostic is armed. About 540 million raw loads happen in the first 57 s of a Nexus load.</li></ul>
+<h2 id="rendering-and-timing">Rendering and timing</h2>
+<ul><li>The runtime&#x27;s entry is <code>boot_main.cpp</code>. Our runs set <code>RSX_LIVE_DRAW=1</code>: the live-draw engine (D3D12) presents into the null backend&#x27;s window, falling back to the plain D3D12 backend. No switch gives a run without a GPU device <span class="badge code" title="Follows from reading the program; not yet checked in the running game">in the code</span>.</li><li>The vertical-blank clock is host wall time (<code>PS3_VBLANK_HZ</code>), not tied to the renderer <span class="badge code" title="Follows from reading the program; not yet checked in the running game">in the code</span>.</li><li>Research runs play at 30 fps (<code>DES_FPS=30</code>).</li></ul>
+<h2 id="first-play-owner-2026-11-02">First play (owner, 2026-11-02)</h2>
+<p>Boots and plays through the tutorial to the <a href="../des/vanguard.html" title="The tutorial boss of m08_01, model c1030 with NpcParam 103000 (HP 1200 × 1.55 = 1860). Its AI picks one of six attacks by distance and HP; its clubs and feet carry hit volumes placed on FLVER dummies, reproduced from the game files within 0.1 mm.">Vanguard</a> fight; &quot;impressively good&quot; with visible glitches. Two noted, causes not known: a backstab on an enemy that was hitting the player cancelled the whole backstab animation, and the level streams in visibly piece by piece <span class="badge reading" title="Our interpretation of why: reasoned, not proven">our reading</span>.</p>
+<h2 id="changes-we-make-to-it">Changes we make to it</h2>
+<ul><li>A probe patch (<code>patches/ps3recomp-probe.patch</code>, hunks marked <code>[ps3_lab probe]</code>) adds read and write watches, the live control channel, the plugin loader, headless windows and the logo skip: see <a href="../des/probe-runner-and-plugins.html" title="How we question the running game: scripted probe runs, read and write watches, a live memory control channel, plugins loaded into the game, and the debugger.">Probe runner and plugins</a>.</li><li>Changes that need a full game rebuild wait for the owner&#x27;s approval and are queued (<code>docs/rebuild_queue.md</code>); the next approved build takes the whole queue. Incremental builds take about a minute; a change to the generated header rebuilds every lifted file, about 10 minutes.</li></ul>
+<section class="foot">
+<h2>Sources</h2>
+<ul><li><code>decomp/ps3_lab/titles/demons_souls/docs/recomp_build.md</code></li><li><code>decomp/ps3_lab/titles/demons_souls/docs/reimplementation_assessment.md</code></li><li><code>decomp/ps3_lab/titles/demons_souls/README.md</code></li></ul>
+<p>Categories: <a href="../category/tools.html">Tools</a>, <a href="../category/platform.html">Platform</a></p>
+<h2>Links here</h2>
+<ul class="list cols"><li><a href="../des/c-port.html">C port</a></li><li><a href="../des/probe-runner-and-plugins.html">Probe runner and plugins</a></li></ul>
+</section>
+</main>
+<footer>Built 2026-11-25 15:48 with drafts.</footer>
+</body>
+</html>

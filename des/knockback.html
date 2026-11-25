@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Knockback · Second Reading</title>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<header class="site"><a class="name" href="../index.html">Second Reading</a>
+<a href="../all.html">All pages</a><a href="../categories.html">Categories</a>
+<a href="../recent.html">Recent changes</a><a href="../wanted.html">Wanted pages</a></header>
+<main>
+<h1>Knockback</h1>
+<p class="meta"><a href="index.html">Demon&#x27;s Souls</a> · revised 2026-11-25 · <span class="draft">draft</span></p>
+<p class="lede">A hit&#x27;s push is a velocity added to the body for a set time, fading linearly at the end. Only kind-6 Vanguard attacks carry one (2.5 for 0.75 s); reproduced bit for bit, also through the physics.</p>
+<p>Part of the <a href="../des/hit-response.html" title="What a character does with a hit that reached it: the handler ChrIns v107 runs the damage calculation, ApplyDamage, the grab check, effects, knockback and the after-hit stage, and passes a reaction code, a direction class and a hit kind to the state machine, which picks the reaction animation.">Hit response</a>; worked out 2026-11-07 (TOOL-565, <code>tools/knockback.py</code>). Separate from the reaction animation&#x27;s root motion, from facing (a push does not turn the body) and from collision (it is a velocity input the Havok proxy resolves like any other; see <a href="../des/movement-step.html" title="The per-frame movement of every character&#x27;s body: a request velocity from root motion, Havok&#x27;s character proxy (casts, manifold, surface planes, simplex solver), a ground check and a snap. Reproduced headless and bit for bit over whole recordings, contacts and MOPP order included, and frozen as the lab&#x27;s physics baseline.">Movement step</a>).</p>
+<h2 id="path-code">Path <span class="badge code" title="Follows from reading the program; not yet checked in the running game">in the code</span></h2>
+<p>Hit pass 0x27d4e0 → 0x2e8580 (fields on the victim&#x27;s ChrCtrl) → every ChrCtrl update 0x2ee110 adds the push to body +0x110 before the animation step → the body step 0x1fe778 adds body +0x110 to the proxy velocity.</p>
+<h2 id="0x27d4e0-code">0x27d4e0 <span class="badge code" title="Follows from reading the program; not yet checked in the running game">in the code</span></h2>
+<p>Nothing when the no-damage flag, rec+0x139 or rec+0x13a is set (a held hit has no push).</p>
+<ul><li><strong>resist</strong> = vt+0xb4, clamped to [0, 1]; 0 when rec+0x54 is set and resist &lt; 1. For the player (0x229610): 0 in some states (chr+0x68 3, 4, 10, 11); else the four armour pieces&#x27; EquipParamProtector u16 +0x36 × 0.01 (only the 100999-series pieces have it, 20) plus, when guarded, the guarding weapon&#x27;s float +0x54 × 0.01 (Kite Shield: 75 → 0.75).</li><li><strong>factor</strong>: with an attacker, dot = the normalised hit direction · the attacker&#x27;s facing; dot &lt; 0 → 0.4, else max(dot², 0.4). Without one, 1.0.</li><li>time = rec+0x50 + rec+0x4c; push = factor × rec+0x48 × rec+0x104 × (1 − resist).</li><li>time &gt; 0 and push &gt; 0 → <strong>0x2e8580</strong>: ChrCtrl +0x13c = time; +0x140 = ActionCtrl +0x118 × push; +0x144 = rec+0x50 (the fade); +0x150 = the flat normalised direction.</li></ul>
+<p>Not modelled: the attacker&#x27;s recoil (vt+0xb8).</p>
+<h2 id="each-update-code">Each update <span class="badge code" title="Follows from reading the program; not yet checked in the running game">in the code</span></h2>
+<p>While +0x140 ≠ 0: p = +0x140, times +0x13c / +0x144 while +0x13c &lt; +0x144 (the fade); +0x13c −= dt; body +0x110 += +0x150 × p; at +0x13c ≤ 0, +0x140 = 0 (that update&#x27;s add still happens). Normalisation is a reciprocal square-root estimate with one Newton step, each step rounded as the PPU does.</p>
+<h2 id="the-vanguard-s-numbers-measured">The Vanguard&#x27;s numbers <span class="badge measured" title="Predicted from the code, then checked in the running game">measured</span></h2>
+<p>Kind 6: rec+0x48 = 2.5, +0x4c = 0.05, +0x50 = 0.7, +0x104 = 1 → 0.75 s, the last 0.7 s fading: 23 updates at 30 Hz. <strong>Kind 7 has rec+0x48 = 0: no push</strong>; its movement is the reaction animation. ActionCtrl +0x118 = 1.0 in every update.</p>
+<h2 id="checks-measured">Checks <span class="badge measured" title="Predicted from the code, then checked in the running game">measured</span></h2>
+<div class="table"><table><thead><tr><th>Check</th><th>Result</th></tr></thead><tbody><tr><td>one step from the recorded fields (body +0x110)</td><td>vgbrk3 69 / 69, velig2 23 / 23, vdmg3 23 / 23 bit-equal</td></tr><tr><td>the setter&#x27;s four fields on 5 kind-6 hits (guarded: resist 0.75, push 0.61764)</td><td>all bit-equal</td></tr><tr><td>ours from the hit record on, every update</td><td>vgbrk3 2,482, velig2 2,106, vdmg3 2,133, vwalk3 1,795: all bit-equal (7 hits, 161 push updates)</td></tr><tr><td>through our physics step (own state, contacts, ground, solver)</td><td>positions bit-exact in every frame of four segments</td></tr></tbody></table></div>
+<p>Limits: a push into a wall is not shown; kind-2 pushes have no record. The C player (des_demo) runs this hit pass and push on its own state.</p>
+<section class="foot">
+<h2>Sources</h2>
+<ul><li><code>decomp/ps3_lab/titles/demons_souls/docs/hit_response.md</code></li></ul>
+<p>Categories: <a href="../category/combat.html">Combat</a>, <a href="../category/movement.html">Movement</a></p>
+<h2>Links here</h2>
+<ul class="list cols"><li><a href="../des/c-port.html">C port</a></li><li><a href="../des/guard.html">Guard</a></li><li><a href="../des/hit-response.html">Hit response</a></li><li><a href="../des/movement-step.html">Movement step</a></li></ul>
+</section>
+</main>
+<footer>Built 2026-11-25 15:48 with drafts.</footer>
+</body>
+</html>

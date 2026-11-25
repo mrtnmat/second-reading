@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Turn controller · Second Reading</title>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<header class="site"><a class="name" href="../index.html">Second Reading</a>
+<a href="../all.html">All pages</a><a href="../categories.html">Categories</a>
+<a href="../recent.html">Recent changes</a><a href="../wanted.html">Wanted pages</a></header>
+<main>
+<h1>Turn controller</h1>
+<p class="meta"><a href="index.html">Demon&#x27;s Souls</a> · revised 2026-11-25 · <span class="draft">draft</span></p>
+<p class="lede">When the stick turns the player, the body&#x27;s facing snaps at once but the hips (bone Lower_Root) lag behind: a stored yaw chases the facing at most 720° a second and the hip bone takes the difference, unwinding over a few updates.</p>
+<p>Owner approval 2026-11-05. Tool <code>tools/turn_ctl.py</code> (float32 transcription and differential check); used in the locomotion model as <code>LocoStepper(turn_ctl=True)</code> and <code>loco_forward.py --lower ours</code>.</p>
+<h2 id="the-helper-object-code-measured">The helper object <span class="badge code" title="Follows from reading the program; not yet checked in the running game">in the code</span> <span class="badge measured" title="Predicted from the code, then checked in the running game">measured</span></h2>
+<p>Helper h = ChrCtrl +0x1f0 (vtable 0x185c250, 0x190 bytes). A second helper at +0x1f4 (vtable 0x185c200) handles bones off the ankle chains.</p>
+<div class="table"><table><thead><tr><th>h +</th><th>What</th></tr></thead><tbody><tr><td>0x04</td><td>the ChrCtrl</td></tr><tr><td>0x18</td><td>turn animation id (620 for the player)</td></tr><tr><td>0x1c, 0x20</td><td>turn animation handle</td></tr><tr><td>0x2c</td><td>rate in degrees a second: 720 (PlayerCtrl writes 720 or 180)</td></tr><tr><td>0x30, 0x34</td><td>bone controllers: bone 21 and <strong>Lower_Root</strong> (bone 1); +0x10 target, +0x14 angle, +0x20 rate</td></tr><tr><td>0x44</td><td>head and spine controller</td></tr><tr><td>0x50</td><td>stored yaw S</td></tr><tr><td>0x60, 0x64</td><td>controller rate 1.0; override −1.0</td></tr><tr><td>0x70.., 0xe8..</td><td>two-entry rings of stick yaw and output yaw</td></tr></tbody></table></div>
+<h2 id="each-update-code">Each update <span class="badge code" title="Follows from reading the program; not yet checked in the running game">in the code</span></h2>
+<ul><li><strong>PlayerCtrl 0x2f5e48</strong> (ChrCtrl v23): when the turn is allowed (the movement gate set and ActionCtrl +0x55, +0x165, +0x166, +0x474 clear), it calls the turn h vt+0x10 = 0x31d4c0; otherwise the cancel h vt+0xc = 0x31b9c8. The turn&#x27;s output is the new facing, written by 0x2e8a60.</li><li><strong>0x31d4c0</strong> calls 0x31c0f0 when ChrCtrl +0x139 is set (it was in every recorded run), else 0x31cab8 (not rebuilt).</li><li><strong>0x31c0f0</strong>: E = the body&#x27;s yaw, d = the manipulator&#x27;s look-angle delta; target T = E + d; <code>limit = rate × dt</code> in radians (0.419 at 30 fps). Then the twist, and both controller targets = the twist; the output is T, so <strong>the facing turns at once, with no clamp</strong>.</li><li><strong>Twist 0x31bf58</strong>: <code>δ = wrap(T − S)</code>, limited to ±limit; S += δ, wrapped; returns <code>wrap(S − T)</code>.</li><li><strong>Controller pass 0x31b568</strong>: each controller&#x27;s angle eases toward its target by <code>fmadds(target − angle, rate, angle)</code> with rate 1 (so it jumps there).</li><li><strong>Cancel 0x31b9c8</strong>: S = E, both rings = E&#x27;s yaw, and both controllers&#x27; angle and target set to 0.</li><li>On a quick-turn trigger in the same update, PlayerCtrl writes the yaw directly and calls the cancel after the turn.</li></ul>
+<p>So a big stick turn snaps the body facing while the hips stay where they were and unwind 0.419 rad per update (24° at 30 fps) until S catches up. The Master yaw follows its own easing rule (<a href="../des/pose-sync.html" title="The SPU writes each character&#x27;s pose in model space; the PPU makes local poses from it on demand and applies its bone controllers (Master yaw, Lower_Root turn, upper body, head) before the foot IK reads the ankle.">Pose sync</a>).</p>
+<h2 id="checks-measured">Checks <span class="badge measured" title="Predicted from the code, then checked in the running game">measured</span></h2>
+<p>Run footpose2, raw float32 words, starting either from the game&#x27;s state every update (captured) or only from the first update (chained):</p>
+<div class="table"><table><thead><tr><th>Check</th><th>Captured</th><th>Chained</th></tr></thead><tbody><tr><td>turn or cancel chosen</td><td>599 / 599</td><td>599 / 599</td></tr><tr><td>output = the facing written</td><td>504 / 504</td><td>504 / 504</td></tr><tr><td>helper bytes after the turn</td><td>292 / 292</td><td>292 / 292</td></tr><tr><td>helper bytes after the controller pass</td><td>597 / 597</td><td>597 / 597</td></tr><tr><td>targets, rates, angles of both controllers</td><td>597 / 597</td><td>597 / 597</td></tr></tbody></table></div>
+<p>The run has 12 updates with a non-zero turn angle, for example u392..398: 2.714, 2.295, 1.876, 1.457, 1.038, 0.619, 0.200 rad. Four walking runs (locowalk1/4/7/8) and locogap1 match on every helper check as well. Inside the full locomotion model, the angle and the ankle it moves are equal on 1,194 / 1,194 foot calls.</p>
+<h2 id="the-standing-half-turn-2026-11-24-code">The standing half-turn (2026-11-24) <span class="badge code" title="Follows from reading the program; not yet checked in the running game">in the code</span></h2>
+<p>When standing, a stick turn past 135° plays animation 620 (<code>a00_0620.hkx</code>: 23 poses over 0.733 s, root yaw −π, root moved 0.468 m) instead of twisting; the helper holds E until the animation ends or the Master stick moves. Event type 0 case 11 opens the stick-cancel window at 0.233 s. Not yet compared against a recorded natural play.</p>
+<section class="foot">
+<h2>Sources</h2>
+<ul><li><code>decomp/ps3_lab/titles/demons_souls/docs/turn_ctl.md</code></li></ul>
+<p>Categories: <a href="../category/animation.html">Animation</a>, <a href="../category/player.html">Player</a></p>
+<h2>Links here</h2>
+<ul class="list cols"><li><a href="../des/c-port.html">C port</a></li><li><a href="../des/facing.html">Facing</a></li><li><a href="../des/lock-on.html">Lock-on</a></li><li><a href="../des/locomotion.html">Locomotion</a></li><li><a href="../des/movement-step.html">Movement step</a></li><li><a href="../des/player-and-enemy-code.html">Player and enemy code</a></li><li><a href="../des/pose-sync.html">Pose sync</a></li></ul>
+</section>
+</main>
+<footer>Built 2026-11-25 15:48 with drafts.</footer>
+</body>
+</html>

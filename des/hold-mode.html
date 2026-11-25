@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hold mode · Second Reading</title>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<header class="site"><a class="name" href="../index.html">Second Reading</a>
+<a href="../all.html">All pages</a><a href="../categories.html">Categories</a>
+<a href="../recent.html">Recent changes</a><a href="../wanted.html">Wanted pages</a></header>
+<main>
+<h1>Hold mode</h1>
+<p class="meta"><a href="index.html">Demon&#x27;s Souls</a> · revised 2026-11-25 · <span class="draft">draft</span></p>
+<p class="lede">One int says how the weapons are held (1 one in each hand, 2 the left in both hands, 3 the right in both hands). An animation event sets it; the animation set switches to the weapon&#x27;s both-hand file (a10 for the Broadsword) and the locomotion&#x27;s walk and run ids follow.</p>
+<p>Read 2026-11-14 from the US EBOOT&#x27;s disassembly (<code>tools/ppu_dis.py</code>), the player&#x27;s state machine <code>c0000.esd</code> (<code>tools/esd_des.py --names</code>) and TAE files (<code>tools/tae_des.py</code>). Not checked in a run unless marked <span class="badge measured" title="Predicted from the code, then checked in the running game">measured</span>; everything below is <span class="badge code" title="Follows from reading the program; not yet checked in the running game">in the code</span> unless marked otherwise.</p>
+<h2 id="where-it-is-held">Where it is held</h2>
+<p>The mode is written in two places together: word +4 of the equipment object (PlayerIns +0x69c; ChrIns vt+0x10c returns it) and word 0 of the five-word table at ChrIns +0xfc (EzState env 207).</p>
+<p>PlayerIns 0x2df910 refills the table every update:</p>
+<div class="table"><table><thead><tr><th>Word</th><th>Value</th></tr></thead><tbody><tr><td>0</td><td>the hold mode</td></tr><tr><td>1, 2</td><td>left and right weapon&#x27;s <code>wepmotionCategory</code> (EquipParamWeapon byte +7)</td></tr><tr><td>3</td><td>mode 0 or 1: the right weapon&#x27;s <code>wepmotionOneHandId</code>; mode 2: the left weapon&#x27;s <code>wepmotionBothHandId</code>; mode 3: the right weapon&#x27;s</td></tr><tr><td>4</td><td>0 from the constructor; read by env 225(3) and type-3 plays</td></tr></tbody></table></div>
+<p>EzState animation plays of type 2 use word 3: <code>id&#x27; = word3 × 10000 + id</code> when that animation exists. The Broadsword 20110 has one-hand id 0 and both-hand id 10, so it plays a00&#x27;s animations in mode 1 and a10&#x27;s (100000 + id) in mode 3. a10 holds the stand, walks, runs, rolls, guards and the hold change animations.</p>
+<h2 id="how-it-changes">How it changes</h2>
+<ol><li><strong>The request.</strong> The pad manipulator holds the wanted mode at +0x15c. 0x306e38 toggles it: not 1 → 1; 1 → 3, unless the right weapon&#x27;s category is 42 or 43. So the pad only ever asks for 1 or 3, never 2. It runs when bit 10 of the pad block&#x27;s halfword +0x120 is set; probably TRIANGLE on the press <span class="badge reading" title="Our interpretation of why: reasoned, not proven">our reading</span>.</li><li><strong>The state machine.</strong> c0000.esd machine 1, state 0 compares the wanted mode (env 104) with the current (env 207) and plays a change animation chosen by the weapons&#x27; categories. With the Kite Shield (48) left and the Broadsword (23) right: 1 → 3 is state 180, animation 90 (a00), then state 183, animation 100030; 3 → 1 is state 166, animation 100042, then state 169, animation 85.</li><li><strong>TAE event type 32</strong> sets the mode (dispatcher 0x2ae840, case 0x2af674): equipment +4 = the event&#x27;s int, then the setter 0x2792b0, which writes the table and clears the request. In a00 the event sits at frames 3..4 of animations 90..93 (int 3); in a10 at frames 4..6 of 40..45 (int 1). So the change plays in the old mode&#x27;s file and switches at frame 3 to 5.</li><li>EzState command 104, which the ESD sends on leaving the change states, does nothing: the command dispatcher 0x302008 has no case for it.</li></ol>
+<p>Animations 90..93 have no .hkx of their own. Their TAE entries import another&#x27;s motion (header byte +0x15 set, int +0x18 the source: 90 → 80, 91 → 81, 92 → 82, 93 → 83; also 70..73 → 60..63), so the change to both hands plays the left weapon&#x27;s put-away motion with its own events <span class="badge code" title="Follows from reading the program; not yet checked in the running game">in the code</span>; that the game plays the named source is <span class="badge reading" title="Our interpretation of why: reasoned, not proven">our reading</span>.</p>
+<h2 id="the-locomotion-follows">The locomotion follows</h2>
+<p>The setter also calls PlayerCtrl vt+0x30 (0x2f52a0 → 0x2f49d8), which refills the <a href="../des/locomotion.html" title="How the player&#x27;s stick becomes the body&#x27;s request each update: the pad curve, the walk / run / dash choice, the animation mixer that blends root motion, the Master bone&#x27;s yaw and the movement scale. Modelled in float32 and bit-equal on every update of the frozen walking runs.">Locomotion</a> object&#x27;s animation table from the MoveParam row (<a href="../des/equipment-load.html" title="Maximum equipment load is Endurance + 29 and maximum item load 2 × Vitality + 70; over half the equipment maximum the player moves with the heavy MoveParam row and regenerates stamina at 0.8, over the maximum with no dash at 0.7.">Equipment load</a>), sending each id through the id function. In both hands with the Broadsword the table holds 100000 (stand), 100200..100203 (walks), 100500..100503 (runs), 100510 (dash). The stops (511, 804) come from the move animations&#x27; own TAE: event type 24 with <code>[2, stand id, stop id, −1]</code>, e.g. a10&#x27;s 500 → 100804, 510 → 100511.</p>
+<p>The locomotion passes loop mode 1 for walks, runs and the dash: the TAE header byte (0 for every a00 entry) is overridden.</p>
+<h2 id="effects-elsewhere">Effects elsewhere</h2>
+<ul><li><a href="../des/guard.html" title="A hit is guarded when the guard window is open and it comes from the front half; the shield&#x27;s stats then set the stamina cost, a weapon-and-kind threshold decides the guard break, and a strong enough guard makes the attacker rebound.">Guard</a>: the left hand guards unless the mode is 3.</li><li><a href="../des/weapon-attack.html" title="How a weapon hit&#x27;s physical, magic and fire attack parts are made from the weapon&#x27;s base values, the Strength/Dexterity or Magic/Faith scaling curves, the stat requirements and the attack row&#x27;s correction.">Weapon attack</a>: Strength counts 1.5 × when an info byte is set, probably both hands <span class="badge reading" title="Our interpretation of why: reasoned, not proven">our reading</span>.</li><li>Which hand attacks (<a href="../des/stamina.html" title="The player&#x27;s stamina: spent by attacks, rolls and guarded hits, drained 10 points a second while dashing, regenerated at (45 + effects) points a second scaled by the animation&#x27;s percent and the equipment load. Modelled exactly on every recorded run.">Stamina</a> costs): 0x2d18a8 picks the left when the mode is 2.</li></ul>
+<p>See also <a href="../des/weapon-slots.html" title="Each hand has two weapon slots; a d-pad press asks for the hand&#x27;s other slot, the state machine plays a put-away then a draw, and TAE event 33 makes the swap. An empty hand holds the weapon 100300, the bare hand. The weapon models hang on dummies chosen by hold mode and motion category.">Weapon slots</a>.</p>
+<section class="foot">
+<h2>Sources</h2>
+<ul><li><code>decomp/ps3_lab/titles/demons_souls/docs/hold_mode.md</code></li></ul>
+<p>Categories: <a href="../category/player.html">Player</a>, <a href="../category/combat.html">Combat</a></p>
+<h2>Links here</h2>
+<ul class="list cols"><li><a href="../des/equipment-load.html">Equipment load</a></li><li><a href="../des/guard.html">Guard</a></li><li><a href="../des/stamina.html">Stamina</a></li><li><a href="../des/weapon-slots.html">Weapon slots</a></li></ul>
+</section>
+</main>
+<footer>Built 2026-11-25 15:48 with drafts.</footer>
+</body>
+</html>

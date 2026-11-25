@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Probe runner and plugins · Second Reading</title>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<header class="site"><a class="name" href="../index.html">Second Reading</a>
+<a href="../all.html">All pages</a><a href="../categories.html">Categories</a>
+<a href="../recent.html">Recent changes</a><a href="../wanted.html">Wanted pages</a></header>
+<main>
+<h1>Probe runner and plugins</h1>
+<p class="meta"><a href="index.html">Demon&#x27;s Souls</a> · revised 2026-11-25 · <span class="draft">draft</span></p>
+<p class="lede">How we question the running game: scripted probe runs, read and write watches, a live memory control channel, plugins loaded into the game, and the debugger.</p>
+<p>All run-time evidence on the Demon&#x27;s Souls pages comes from the <a href="../des/recomp-port.html" title="The native Windows build of Demon&#x27;s Souls (US v1.00) made by static recompilation with ps3recomp, from timboat&#x27;s port. Our reference and test bench.">Recomp port</a> with our probe patch, driven by <code>tools/recomp_probe.py</code> (in <code>decomp/ps3_lab/</code>).</p>
+<h2 id="the-runner">The runner</h2>
+<ul><li>Copies the saves into the run folder (<code>runs/des_probe/&lt;name&gt;/</code>), applies the 30 fps environment, turns off the host keyboard and XInput, and enforces a hard <code>--cap</code> with a watchdog.</li><li>Drives the pad from a step file (<code>probes/*.txt</code>) through <code>PAD_FILE</code>. Steps: <code>press MASK REPORTS lx,ly,rx,ry</code> (sticks 0–255, 128 = centre, LY 0 = up), <code>until</code> (press until a log line matches), <code>wait</code> (for a log line), <code>shot</code> (save the game&#x27;s own dumped frame), <code>touch NAME</code> (create a trigger file), <code>ctl CMD</code> (live control, below), <code>dbg SCRIPT</code> (debugger). <code>#</code> starts a comment.</li><li>Runs headless (<code>PS3_HIDE_WINDOW=1</code>): the window is created but never shown; the GPU still renders, so timing and frame numbers match a visible run.</li><li><code>--cores N</code> and below-normal priority throttle runs and builds (owner, 2026-11-03, power issues).</li><li><code>DES_SKIP_LOGOS=1</code> (default on) cuts the five boot logos (Atlus, SCE, Japan Studio, FromSoftware, Havok; about 6 s each) to 0.7 s. It sets the logo dialog <code>DsMenuDlgLogo</code> (update 0x8ef430; +0xfc logo index, +0x100 phase, +0xf8 hold timer) straight to the Havok logo&#x27;s hold and lets the game&#x27;s own code fade out and send the &quot;logos done&quot; event, 0x720f50(0x3c, 0) <span class="badge code" title="Follows from reading the program; not yet checked in the running game">in the code</span>. Title at about 13 s instead of 37 s <span class="badge measured" title="Predicted from the code, then checked in the running game">measured</span>.</li><li><code>DES_TELEPORT_AT=SECONDS:x,y,z</code> (the port&#x27;s own helper) places the player through the game&#x27;s <code>LoadChrPos</code> path.</li></ul>
+<h2 id="watches">Watches</h2>
+<ul><li><code>PPU_RWATCH_ARM=fn,reg,off[,off...]</code>: on the first indirect call to <code>fn</code>, watch the object found from register <code>reg</code> through the offsets; every guest function that reads it is logged. <code>PPU_RWATCH_UNIQ=1</code> prints one line per (function, address) pair; <code>PPU_RWATCH_ARM_MAX=N</code> arms up to 16 objects.</li><li><code>PPU_RWATCH_ARM_W=1</code> also logs stores into the armed slots (<code>[ww-arm]</code> lines with value, writer, lr, thread, time). <code>PPU_RWATCH_TRACE=slot:offs</code> logs every read and store of chosen offsets in program order; <code>tools/trace_frames.py</code> folds them per frame.</li><li>Positive control: armed on the action object of the idle player in the Nexus, it logged 173 reader pairs in 45 s, including 0x2EE110 reading +0x55, the known can-turn reader <span class="badge measured" title="Predicted from the code, then checked in the running game">measured</span>.</li></ul>
+<h2 id="live-control-ppu-ctl">Live control: <code>PPU_CTL</code></h2>
+<p>The game reads a command file about every 50 ms. Address expressions: hex, <code>NAME&lt;k&gt;</code> (an object caught by <code>grab</code>), <code>[EXPR]</code> (the big-endian word there), <code>+</code>/<code>-</code>.</p>
+<div class="table"><table><thead><tr><th>Command</th><th>Does</th></tr></thead><tbody><tr><td><code>grab NAME FN REG OFF... [MAX]</code></td><td>catch objects at indirect calls to FN</td></tr><tr><td><code>peek</code>, <code>dump</code>, <code>poke</code></td><td>read and write guest memory (<code>f:</code> for floats)</td></tr><tr><td><code>freeze EXPR W VAL [at FN]</code></td><td>write again and again, on each entry of FN or on a timer</td></tr><tr><td><code>regs FN [N]</code></td><td>print r3..r8, lr, f1 at the next N entries</td></tr><tr><td><code>bt FN [N]</code></td><td>native backtrace at FN&#x27;s entries; <code>tools/ctl_bt.py</code> names the frames from the PDB</td></tr><tr><td><code>watch</code>, <code>unwatch</code>, <code>unfreeze</code>, <code>list</code></td><td></td></tr><tr><td><code>dll load PATH</code>, <code>dll unload</code></td><td>plugins, below</td></tr></tbody></table></div>
+<p>Example: <code>freeze act2+454 4 3000 at 2FF5C0</code> forces an enemy&#x27;s attack request (<a href="../des/vanguard.html" title="The tutorial boss of m08_01, model c1030 with NpcParam 103000 (HP 1200 × 1.55 = 1860). Its AI picks one of six attacks by distance and HP; its clubs and feet carry hit volumes placed on FLVER dummies, reproduced from the game files within 0.1 mm.">Vanguard</a>).</p>
+<h2 id="plugins">Plugins</h2>
+<p>Our own C code in a DLL, loaded into the running game, so a test change needs no game rebuild. API in <code>plugin/ps3lab_plugin.h</code>: entry hooks on any lifted function (returning 1 skips the body), guest calls, memory access, control commands; version 2 adds eight watch slots set from a hook, a watch callback, the SPU DMA callback, and <code>entry_cb</code> (every lifted function entry, for a census). <code>plugin/mod_loader.c</code> loads several at once (<code>PS3LAB_MODS=a.dll;b.dll</code>). Built with <code>plugin/build_plugin.py</code> (clang-cl, about 1 s). A loaded plugin costs one check per lifted function entry; runs stay at about 30 fps.</p>
+<p>Plugins in use include the recorders behind the exact models (<code>step_rec.c</code>, <code>loco_rec.c</code>, <code>stam_rec.c</code>, <code>chr_split.c</code>, <code>snd_rec.c</code>), <code>debug_title_menu.c</code> (see <a href="../des/debug-title-menu.html" title="The game&#x27;s own developer menu, still in the US release and reachable by swapping one call; its Walk Through entry loads any map directly with a playable character.">Debug title menu</a>) and <code>save_key.c</code> (see <a href="../des/saving.html" title="Every save is a flag the game polls once a frame; a job thread then writes it through cellSaveDataAutoSave2. The tutorial has no save block: it simply never asks.">Saving</a>).</p>
+<h2 id="debugger">Debugger</h2>
+<p>The probe step <code>dbg SCRIPT [SECONDS]</code> attaches the SDK&#x27;s <code>cdb</code>, runs a script and detaches; the game survives. Scripts start with <code>sxd av</code>, since the runtime takes access violations on purpose. Attaching during an area load stalled the load (run save3); attach after it.</p>
+<section class="foot">
+<h2>Sources</h2>
+<ul><li><code>decomp/ps3_lab/titles/demons_souls/docs/recomp_build.md</code></li><li><code>decomp/ps3_lab/titles/demons_souls/docs/save.md</code></li></ul>
+<p>Categories: <a href="../category/tools.html">Tools</a>, <a href="../category/method.html">Method</a></p>
+<h2>Links here</h2>
+<ul class="list cols"><li><a href="../des/recomp-port.html">Recomp port</a></li></ul>
+</section>
+</main>
+<footer>Built 2026-11-25 15:48 with drafts.</footer>
+</body>
+</html>

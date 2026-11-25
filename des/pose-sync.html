@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pose sync · Second Reading</title>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<header class="site"><a class="name" href="../index.html">Second Reading</a>
+<a href="../all.html">All pages</a><a href="../categories.html">Categories</a>
+<a href="../recent.html">Recent changes</a><a href="../wanted.html">Wanted pages</a></header>
+<main>
+<h1>Pose sync</h1>
+<p class="meta"><a href="index.html">Demon&#x27;s Souls</a> · revised 2026-11-25 · <span class="draft">draft</span></p>
+<p class="lede">The SPU writes each character&#x27;s pose in model space; the PPU makes local poses from it on demand and applies its bone controllers (Master yaw, Lower_Root turn, upper body, head) before the foot IK reads the ankle.</p>
+<p>Owner approval 2026-11-05. Tool <code>tools/pose_sync.py</code>; recorder <code>plugin/foot_rec.c</code> with <code>FOOT_POSE=1</code>; run footpose2.</p>
+<h2 id="hkapose-flags-measured">hkaPose flags <span class="badge measured" title="Predicted from the code, then checked in the running game">measured</span></h2>
+<p>One flag word per bone: 1 = local invalid, 2 = model dirty, 4 = internal. The <a href="../des/spu-animation.html" title="Havok&#x27;s SPU animation job (image spu_0009) samples up to three wavelet- or delta-compressed animations per character, blends them, renormalises and converts to model space; our Python rebuild gives every captured player pose bit for bit.">SPU animation</a> job PUTs the model array and the PPU marks every bone local-invalid; the local pose is made from the model only when asked for.</p>
+<h2 id="routines-code">Routines <span class="badge code" title="Follows from reading the program; not yet checked in the running game">in the code</span></h2>
+<div class="table"><table><thead><tr><th>Address</th><th>What</th><th>Check (footpose2)</th></tr></thead><tbody><tr><td>0x100a330(pose, bone)</td><td>makes local = local_from_model(parent model, child model) for each descendant marked local-invalid; a model-dirty parent first recomputes models upward; marks descendants model-dirty</td><td>11,925 / 11,925</td></tr><tr><td>0x3d38c0</td><td>getBoneLocalSpace: the root copies model to local</td><td>597 / 597</td></tr><tr><td>0x3d3280</td><td>quaternion multiply</td><td></td></tr><tr><td>0x10a06a0</td><td>axis-angle; cos(0) comes out as 0x3f7fffff, so even an identity edit takes 1 ulp off</td><td>597 / 597</td></tr><tr><td>0x3d3bc0</td><td>bone controller: <code>a = fmadds(target − a, rate, a)</code>, then local q = local q × axis_angle(axis, a)</td><td></td></tr></tbody></table></div>
+<p>local_from_model inverts the parent with a conjugate and one Newton step on the vector reciprocal estimate; it sets the scale&#x27;s w lane to 0, where the SPU&#x27;s model pose has 0x3f7fffff.</p>
+<h2 id="order-in-one-update-measured">Order in one update <span class="badge measured" title="Predicted from the code, then checked in the running game">measured</span></h2>
+<ol><li>SPU job u writes the model pose.</li><li>Bone controllers: Upper_Root (bone 21), Neck (57), <strong>Master</strong> (bone 0, axis (0, 1, 0): the root copy, local for bones 1..20, then the Master yaw edit), bone 21 again, <strong>Lower_Root</strong> (bone 1, the turn angle; see <a href="../des/turn-controller.html" title="When the stick turns the player, the body&#x27;s facing snaps at once but the hips (bone Lower_Root) lag behind: a stored yaw chases the facing at most 720° a second and the hip bone takes the difference, unwinding over a few updates.">Turn controller</a>), Head and Spine (58, 23, 22).</li><li><a href="../des/foot-ik.html" title="Two Havok foot-placement solvers cast a ray under each foot against the high-resolution map collision and nudge the character&#x27;s model up or down by up to half a metre; rebuilt bit for bit from the game&#x27;s code.">Foot IK</a>: right foot (bone 16), then left (bone 9). The right foot&#x27;s IK changes only bone 15, so the left ankle is unaffected.</li></ol>
+<p>On the ankle chains, bones 2, 7, 8, 14, 15 are only made from the model; bone 0 gets the Master edit, bone 1 the Lower_Root turn edit (not an animation edit).</p>
+<h2 id="result-measured">Result <span class="badge measured" title="Predicted from the code, then checked in the running game">measured</span></h2>
+<div class="table"><table><thead><tr><th>Boundary</th><th>footpose2</th></tr></thead><tbody><tr><td>our SPU job → chain bones</td><td>598 / 598</td></tr><tr><td>PPU sync, edits, walk → ankle</td><td>1,194 / 1,194 foot calls</td></tr><tr><td>same with our own Master angle, inside the locomotion model</td><td>1,194 / 1,194</td></tr><tr><td>same with our own Lower_Root angle</td><td>1,194 / 1,194 (after the event-timing correction of 2026-11-05)</td></tr></tbody></table></div>
+<section class="foot">
+<h2>Sources</h2>
+<ul><li><code>decomp/ps3_lab/titles/demons_souls/docs/pose_sync.md</code></li><li><code>decomp/ps3_lab/titles/demons_souls/docs/turn_ctl.md</code></li></ul>
+<p>Categories: <a href="../category/animation.html">Animation</a>, <a href="../category/characters.html">Characters</a></p>
+<h2>Links here</h2>
+<ul class="list cols"><li><a href="../des/c-port.html">C port</a></li><li><a href="../des/foot-ik.html">Foot IK</a></li><li><a href="../des/spu-animation.html">SPU animation</a></li><li><a href="../des/turn-controller.html">Turn controller</a></li></ul>
+</section>
+</main>
+<footer>Built 2026-11-25 15:48 with drafts.</footer>
+</body>
+</html>

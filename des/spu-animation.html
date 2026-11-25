@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SPU animation · Second Reading</title>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<header class="site"><a class="name" href="../index.html">Second Reading</a>
+<a href="../all.html">All pages</a><a href="../categories.html">Categories</a>
+<a href="../recent.html">Recent changes</a><a href="../wanted.html">Wanted pages</a></header>
+<main>
+<h1>SPU animation</h1>
+<p class="meta"><a href="index.html">Demon&#x27;s Souls</a> · revised 2026-11-25 · <span class="draft">draft</span></p>
+<p class="lede">Havok&#x27;s SPU animation job (image spu_0009) samples up to three wavelet- or delta-compressed animations per character, blends them, renormalises and converts to model space; our Python rebuild gives every captured player pose bit for bit.</p>
+<p>Image <code>spu_0009_at_0180C600</code> (<a href="../des/spu-programs.html" title="The 12 SPU program images and 2 job modules the game carries, named from their own strings; in a fight the SPUs mostly run zlib, a task dispatcher and audio, and Havok takes under 1 % of the process.">SPU programs</a>). Owner approval 2026-11-04 for the player animation path, in stages: the job boundary, an independent evaluator, then the pose fed back to the PPU (<a href="../des/foot-ik.html" title="Two Havok foot-placement solvers cast a ray under each foot against the high-resolution map collision and nudge the character&#x27;s model up or down by up to half a metre; rebuilt bit for bit from the game&#x27;s code.">Foot IK</a>, <a href="../des/pose-sync.html" title="The SPU writes each character&#x27;s pose in model space; the PPU makes local poses from it on demand and applies its bone controllers (Master yaw, Lower_Root turn, upper body, head) before the foot IK reads the ankle.">Pose sync</a>). Tools: <code>tools/spu_dis.py</code> (survey), <code>tools/spu_harness.py</code> (replay), <code>tools/spu_anim.py</code> (our evaluator).</p>
+<h2 id="the-image-code">The image <span class="badge code" title="Follows from reading the program; not yet checked in the running game">in the code</span></h2>
+<ul><li>Entry 0x3080; code 0x3000..0xdb10; data 0xdb80; no symbols.</li><li>Timer strings name the phases: LtSpuAnim, StSampleAnimation, StPrefetch, StWaitDma, StProcess, StFetchAnimSkel, StAllocOutputPose, StRenormalize, StLocalToModel, StDMABack; jobs &quot;TtSample Job&quot; (type 60) and &quot;TtSample/Combine Job&quot; (type 61); samplers for delta, mirror and wavelet chunks.</li><li>0x3080 sets the stack (0x3FFD0), runs the constructors at 0xDB8C, calls main 0x4F80 with the argument block, heap base 0x10280 and heap size 0x2A800. main sets up a bump allocator (LS 0xDDA0 pointer, 0xDDB0 end), GETs 128 bytes of parameters and enters the job loop 0x4D00.</li><li>The job loop fetches a 0x80-byte descriptor; its first halfword is the type: 60 → 0x3258, 61 → 0x39D8. Then completion (0xB2B8) and the next job (0xA748).</li></ul>
+<h2 id="the-player-s-job-type-61-measured">The player&#x27;s job (type 61) <span class="badge measured" title="Predicted from the code, then checked in the running game">measured</span></h2>
+<p>Descriptor, big-endian, from the 594 player jobs of run footspu4:</p>
+<div class="table"><table><thead><tr><th>Offset</th><th>Player value</th><th>Meaning</th></tr></thead><tbody><tr><td>+0x00</td><td>0x003D</td><td>type 61</td></tr><tr><td>+0x04</td><td>0x1C80</td><td>LS bytes the job allocates <span class="badge reading" title="Our interpretation of why: reasoned, not proven">our reading</span></td></tr><tr><td>+0x08</td><td>0x131C8250</td><td>reference pose address (GET 0x1110)</td></tr><tr><td>+0x0C</td><td>0.05f</td><td>reference-fill threshold</td></tr><tr><td>+0x10</td><td>0x131C8020</td><td>parent index table (int16, −1 = root)</td></tr><tr><td>+0x14</td><td>91</td><td>bones; 91 × 48 = 0x1110</td></tr><tr><td>+0x1C</td><td></td><td>ring of 0xC0-byte control blocks, one per animation layer</td></tr><tr><td>+0x20</td><td>1..3</td><td>number of control blocks</td></tr><tr><td>+0x24</td><td>91</td><td>output bones</td></tr><tr><td>+0x2C</td><td></td><td>output pose address: the PUT of 0x1110 bytes</td></tr><tr><td>+0x34</td><td></td><td>completion address</td></tr></tbody></table></div>
+<p>Other skeletons use the same job with 47 and 56 bones. A pose is 48 bytes a bone: translation, rotation quaternion, scale, 16 bytes each (Havok&#x27;s hkQsTransform).</p>
+<p><strong>Control block:</strong> +0 frame, +4 t, +8 layer weight, +0x10 / +0x14 track-to-bone table and count, +0x18 / +0x1C float tracks, +0x20 blend mode, +0x24 compression type, +0x28 + 12i DMA entries (address, size, skip byte) with the count at +0xA0, +0xA4 / +0xA8 per-track weight bytes.</p>
+<p>Every player animation in footspu4 is wavelet-compressed (type 3); a job samples one to three animations.</p>
+<h2 id="the-job-step-by-step-measured">The job, step by step <span class="badge measured" title="Predicted from the code, then checked in the running game">measured</span></h2>
+<p>Each step was rebuilt in Python and compared bit for bit with the SPU&#x27;s own output on all 594 jobs.</p>
+<ol><li><strong>Fetch</strong> the animation&#x27;s data blocks (0xA498).</li><li><strong>Sample</strong> (jump table at 0x3150 by type): - <strong>Wavelet</strong> (type 3, 0x91E8): block decode 0x8F60, per channel a sparse mask then the non-default values (LSB first), dequantised as <code>fma(2^-n × range, q + 0.5, offset)</code>, then an 8-point inverse transform (0xCEC8). 767 / 767 block decodes, 659,680 words equal. - <strong>Delta</strong> (type 2, 0x5EA8): the dense stream dequantised and summed in place. Seen in 12 jobs. - <strong>Interpolate</strong> between two frames: <code>fma(1 − t, b[j], t × b[j+1])</code>; <strong>unpack</strong> each track by its 16-bit mask (identity, static or animated per component; a rotation w of ±2.0 means &quot;rebuild w from xyz&quot;). 684 / 684 calls.</li><li><strong>Combine</strong> each layer into the accumulator (0x5770): weight = byte / 255 × layer weight; translation and scale by fma; the quaternion&#x27;s sign flipped when its dot with the accumulator is negative. 702,702 words equal.</li><li><strong>Reference fill</strong> (0x4640): a bone whose weight sum is not above the threshold gets the reference pose for the rest.</li><li><strong>Renormalise</strong> (0x9B28): divide by the weight sum, normalise quaternions with one Newton step on the SPU&#x27;s reciprocal square root estimate. 648,648 words equal.</li><li><strong>Local to model</strong> (0x5B70), in bone order, parent first: translation rotated by the parent&#x27;s quaternion (no parent scale), quaternions multiplied, scales multiplied. 648,648 words equal.</li><li><strong>PUT</strong> the pose.</li></ol>
+<p>The whole job, from the descriptor and its fetched blocks alone, with no SPU run: <code>spu_anim.py job footspu4 --jobs 0:594</code> gives 594 / 594 poses, 648,648 / 648,648 words equal, in 25 s.</p>
+<p>Not rebuilt (never used by the player in footspu4): compression types 1, 4, 5; blend modes other than 0; float tracks; wavelet blocks longer than 8 frames; the type-60 job.</p>
+<h2 id="capture-and-replay">Capture and replay</h2>
+<ul><li>The recomp&#x27;s probe switch <code>SPU_DMAREC=&lt;file&gt;</code> (with <code>SPU_DMATRACE=10 SPU_DMATRACE_MAX=0</code>) writes one binary record per DMA, header and bytes together. Records carry no SPU id, so jobs on two SPUs interleave.</li><li>Run footspu4, 2026-11-05: a walking route at DES_FPS=30; 38,433 records for this image, 594 player jobs.</li><li><code>spu_harness.py</code> compiles the port&#x27;s lifted SPU C with a stub runtime, feeds it each captured job and compares the PUT: 594 / 594. The lifted code is a check only; our evaluator is written separately.</li></ul>
+<p>The poses now replace the recorded ankle in the foot IK and forward-movement models through the PPU pose sync (2026-11-05).</p>
+<section class="foot">
+<h2>Sources</h2>
+<ul><li><code>decomp/ps3_lab/titles/demons_souls/docs/spu_anim.md</code></li></ul>
+<p>Categories: <a href="../category/animation.html">Animation</a>, <a href="../category/engine.html">Engine</a></p>
+<h2>Links here</h2>
+<ul class="list cols"><li><a href="../des/foot-ik.html">Foot IK</a></li><li><a href="../des/pose-sync.html">Pose sync</a></li><li><a href="../des/spu-programs.html">SPU programs</a></li></ul>
+</section>
+</main>
+<footer>Built 2026-11-25 15:48 with drafts.</footer>
+</body>
+</html>

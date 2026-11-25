@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Player stats · Second Reading</title>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<header class="site"><a class="name" href="../index.html">Second Reading</a>
+<a href="../all.html">All pages</a><a href="../categories.html">Categories</a>
+<a href="../recent.html">Recent changes</a><a href="../wanted.html">Wanted pages</a></header>
+<main>
+<h1>Player stats</h1>
+<p class="meta"><a href="index.html">Demon&#x27;s Souls</a> · revised 2026-11-25 · <span class="draft">draft</span></p>
+<p class="lede">How the eight stats become maximum HP, MP and stamina and the physical, magic and fire defences, read from the code and fitted to the debug start&#x27;s recorded values.</p>
+<p>Read 2026-11-14 from the US EBOOT&#x27;s disassembly (<code>tools/ppu_dis.py</code>), no run of the game. &quot;Fit&quot; below means the formula from the code gives a value recorded in a run <span class="badge measured" title="Predicted from the code, then checked in the running game">measured</span>.</p>
+<h2 id="the-stats-object">The stats object</h2>
+<p>Eight ints at +0x3c, +0x44, +0x4c, +0x54, +0x5c, +0x64, +0x6c, +0x74: Vitality, Will (the param&#x27;s <code>baseWil</code>; Intelligence in the English game), Endurance, Strength, Dexterity, Magic, Faith, Luck, in CharaInitParam&#x27;s order <span class="badge code" title="Follows from reading the program; not yet checked in the running game">in the code</span>. 0x7e41a8 reaches it as <code>[[[r30 - 0x8000]] + 8]</code> and calls the three maxima below in this order.</p>
+<h2 id="maximum-hp-0x2258d8-vitality-code">Maximum HP: 0x2258d8(Vitality) <span class="badge code" title="Follows from reading the program; not yet checked in the running game">in the code</span></h2>
+<p><code>trunc(graph(row 100, vit))</code> with the <a href="../des/calccorrectgraph.html" title="The piecewise curve the game uses to turn a stat into HP, MP, defence or weapon scaling: five breakpoints per row, each segment a power curve, in single precision.">CalcCorrectGraph</a> row 100. Fit: Vitality 10 → 573, 12 → 616 (the ghost characters), 50 → 1500 (the debug start) <span class="badge measured" title="Predicted from the code, then checked in the running game">measured</span>.</p>
+<h2 id="maximum-mp-0x225890-will-code">Maximum MP: 0x225890(Will) <span class="badge code" title="Follows from reading the program; not yet checked in the running game">in the code</span></h2>
+<p><code>trunc(graph(row 101, will))</code>. No recorded value to fit yet.</p>
+<h2 id="maximum-stamina-0x226640-endurance-code">Maximum stamina: 0x226640(Endurance) <span class="badge code" title="Follows from reading the program; not yet checked in the running game">in the code</span></h2>
+<p>Floats at 0x19da0f4: A = 80, B = 160, C = 40, D = 1.4.</p>
+<pre><code>if end &lt;= 0: return 80
+v = trunc(round((B - A) * pow(end / C, D) + A))      clamp to [80, 160]</code></pre>
+<p><code>round</code> (0x94e508) adds or subtracts 0.5 by the sign, then a helper (read as <code>roundf</code>). Fit: Endurance 50 → 160 <span class="badge measured" title="Predicted from the code, then checked in the running game">measured</span>. Stamina itself: <a href="../des/stamina.html" title="The player&#x27;s stamina: spent by attacks, rolls and guarded hits, drained 10 points a second while dashing, regenerated at (45 + effects) points a second scaled by the animation&#x27;s percent and the equipment load. Modelled exactly on every recorded run.">Stamina</a>.</p>
+<h2 id="defences-code">Defences <span class="badge code" title="Follows from reading the program; not yet checked in the running game">in the code</span></h2>
+<p>0x224198 makes three weighted sums of the eight stats with float tables at 0x19da1e4 (all 1.0), 0x19da204 (0.8, but Faith 2.4) and 0x19da224 (0.8, but Endurance 2.4). Each becomes <code>trunc(graph(row 102, sum) + 0.5)</code>: physical, magic (Faith weighs most), fire (Endurance weighs most).</p>
+<p>The armour is added by 0x22b708 (called from 0x2dec10). With four EquipParamProtector rows (a missing row adds 0) and a per-piece float <code>w[i]</code> (made from the row&#x27;s <code>durabilityMax</code> by 0x227658; probably a durability factor <span class="badge reading" title="Our interpretation of why: reasoned, not proven">our reading</span>):</p>
+<pre><code>g[e]  = graph(row 102, sum[e])                          e = physical, magic, fire
+kf_i  = (defenseSlash / defenseBlow / defenseThrust of piece i + 100) * 0.01   for attack kind 0 / 1 / 2, else 1.0
+sum_p = Σ defensePhysics_i * kf_i * w[i];  sum_m = Σ defenseMagic_i * w[i];  sum_f = Σ defenseFire_i * w[i]
+out_p = M_p * (trunc(g[0] + 0.5) + sum_p) + A_p          (magic and fire alike)</code></pre>
+<p>M and A are factors and addends from the special-effect holder (0x379620, 0x379278, 0x379fb8 and 0x377a28, 0x377ac0, 0x377b58; not read; probably where rings and spells come in <span class="badge reading" title="Our interpretation of why: reasoned, not proven">our reading</span>). Without the holder M = 1, A = 0. No weapon or shield row takes part: <strong>a shield adds nothing to the defences outside its guard.</strong> The slash, blow and thrust values are percent changes of the armour&#x27;s physical defence by the attack&#x27;s kind; which attacks carry which kind is not read.</p>
+<p><strong>Fit</strong> <span class="badge measured" title="Predicted from the code, then checked in the running game">measured</span>: the debug start (every stat 50, sums 400 each) gives 178 from the graph. Its recorded defences 268 / 229 / 242 (physical / magic / fire) are 178 plus the worn Fluted set&#x27;s sums: physical 14 + 34 + 21 + 21 = 90, magic 8 + 19 + 12 + 12 = 51, fire 10 + 24 + 15 + 15 = 64. In that run every w was 1, M 1, A 0.</p>
+<p>Not read: the other defences (poison, plague, bleed), item discovery, the level and its soul cost.</p>
+<p>See also <a href="../des/equipment-load.html" title="Maximum equipment load is Endurance + 29 and maximum item load 2 × Vitality + 70; over half the equipment maximum the player moves with the heavy MoveParam row and regenerates stamina at 0.8, over the maximum with no dash at 0.7.">Equipment load</a>, <a href="../des/weapon-attack.html" title="How a weapon hit&#x27;s physical, magic and fire attack parts are made from the weapon&#x27;s base values, the Strength/Dexterity or Magic/Faith scaling curves, the stat requirements and the attack row&#x27;s correction.">Weapon attack</a>.</p>
+<section class="foot">
+<h2>Sources</h2>
+<ul><li><code>decomp/ps3_lab/titles/demons_souls/docs/player_stats.md</code></li><li><code>decomp/ps3_lab/titles/demons_souls/docs/stamina.md</code></li></ul>
+<p>Categories: <a href="../category/player.html">Player</a>, <a href="../category/formulas.html">Formulas</a></p>
+<h2>Links here</h2>
+<ul class="list cols"><li><a href="../des/calccorrectgraph.html">CalcCorrectGraph</a></li><li><a href="../des/debug-title-menu.html">Debug title menu</a></li><li><a href="../des/stamina.html">Stamina</a></li></ul>
+</section>
+</main>
+<footer>Built 2026-11-25 15:48 with drafts.</footer>
+</body>
+</html>

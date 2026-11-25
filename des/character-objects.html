@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Character objects · Second Reading</title>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<header class="site"><a class="name" href="../index.html">Second Reading</a>
+<a href="../all.html">All pages</a><a href="../categories.html">Categories</a>
+<a href="../recent.html">Recent changes</a><a href="../wanted.html">Wanted pages</a></header>
+<main>
+<h1>Character objects</h1>
+<p class="meta"><a href="index.html">Demon&#x27;s Souls</a> · revised 2026-11-25 · <span class="draft">draft</span></p>
+<p class="lede">The objects that make up one character: the instance (ChrIns), its movement controller (ChrCtrl), the physics body and Havok proxy under it, the input source (manipulator) and the action object that runs its state machines.</p>
+<p>Class names are the game&#x27;s own, from <a href="../des/dantelion.html" title="FromSoftware&#x27;s own engine library. The game has no RTTI, but Dantelion&#x27;s reflection system names 941 runtime classes; our structural atlas maps 4,910 classes with their constructors, parents, virtual slots and fields from the code alone.">Dantelion</a>&#x27;s reflection; vtable addresses from the structural atlas (<code>tools/dl_query.py class|func ADDR</code>).</p>
+<h2 id="the-chain">The chain</h2>
+<pre><code>ChrIns (PlayerIns / EnemyIns)
+ +0x1c -&gt; ChrModel
+ +0x20 -&gt; ChrCtrl (PlayerCtrl / EnemyCtrl)
+           +0x04 -&gt; back to the ChrIns
+           +0x10 -&gt; body (physics)  +0x34 -&gt; hkpCharacterProxy  +0x30 -&gt; capsule phantom
+           +0x20 -&gt; ActionCtrl
+           +0x120   locomotion object
+           +0x174 -&gt; manipulator
+ +0x24 -&gt; manipulator (NetAIManipulator for the player)</code></pre>
+<div class="table"><table><thead><tr><th>Object</th><th>Class, vtable</th><th>Size</th><th>Status</th></tr></thead><tbody><tr><td>character instance</td><td><strong>PlayerIns</strong> 0x185b2e8 (base ChrIns; child ReplayGhostIns), <strong>EnemyIns</strong> 0x185af98</td><td>0x6e0, 0x4c0</td><td><span class="badge code" title="Follows from reading the program; not yet checked in the running game">in the code</span></td></tr><tr><td>movement controller</td><td><strong>PlayerCtrl</strong> 0x185bae0, <strong>EnemyCtrl</strong> 0x185ba08, base <strong>ChrCtrl</strong> 0x185b8d8</td><td>0x230, 0x200</td><td><span class="badge code" title="Follows from reading the program; not yet checked in the running game">in the code</span></td></tr><tr><td>physics body</td><td>not typed by the atlas</td><td></td><td><span class="badge code" title="Follows from reading the program; not yet checked in the running game">in the code</span></td></tr><tr><td>proxy</td><td><strong>hkpCharacterProxy</strong> 0x18b89f0 (Havok type info)</td><td></td><td><span class="badge code" title="Follows from reading the program; not yet checked in the running game">in the code</span></td></tr><tr><td>manipulator (input)</td><td><strong>ComManipulator</strong> 0x185bd80 for the AI (base ChrManipulator); NetAIManipulator for the player</td><td>0x1c0</td><td>AI <span class="badge code" title="Follows from reading the program; not yet checked in the running game">in the code</span>; player <span class="badge reading" title="Our interpretation of why: reasoned, not proven">our reading</span></td></tr><tr><td>action object</td><td>vtable 0x185bbb8, no reflection name; we call it <strong>ActionCtrl</strong></td><td>0x480</td><td><span class="badge code" title="Follows from reading the program; not yet checked in the running game">in the code</span></td></tr><tr><td>hit resolver</td><td><strong>ChrDamageResolver</strong> 0x185a908 (base DamageResolver), v5 0x26d668</td><td></td><td><span class="badge code" title="Follows from reading the program; not yet checked in the running game">in the code</span></td></tr></tbody></table></div>
+<h2 id="fields">Fields</h2>
+<p><strong>Body</strong> (ChrCtrl +0x10): +0x10 position (the feet; the snap target), +0x20 last position, +0x32 on ground, +0x33 steep, +0x34 → proxy, +0x50 the 0.8 lift flag, +0xb0 snap, +0x160 air time, +0x1c8 radius base. The player&#x27;s body sat at 0x13620210 in every wall run. +0x00 may be the yaw <span class="badge reading" title="Our interpretation of why: reasoned, not proven">our reading</span>.</p>
+<p><strong>Proxy</strong>: +0x10 velocity, +0x30 → the capsule phantom (an <code>hkpSimpleShapePhantom</code>; its collidable is phantom +0x10), +0x74 / +0x78 the contact manifold (<code>hkpRootCdPoint</code>, 0x30 bytes each: collidable and shape key per side) <span class="badge measured" title="Predicted from the code, then checked in the running game">measured</span>. Addresses change between boots.</p>
+<p><strong>Manipulator</strong>: +0x10 move direction, +0x20 look-angle delta, +0x168 dash held, +0x194 the AI&#x27;s brain.</p>
+<p><strong>ActionCtrl</strong>: runs the EzState machines; animation events (TAE) and EzState commands write it. +0x14 / +0x28 the two ESD machines, +0x4c action animation handle, +0x54 per-frame event flags, +0x55 turn lock, +0x58 turn override, +0x5c stamina regeneration percent (<a href="../des/stamina.html" title="The player&#x27;s stamina: spent by attacks, rolls and guarded hits, drained 10 points a second while dashing, regenerated at (45 + effects) points a second scaled by the animation&#x27;s percent and the equipment load. Modelled exactly on every recorded run.">Stamina</a>), +0x10d combo window, +0x178 / +0x17c floats (commands 102 / 103), +0x239 out of idle (command 111), +0x41c action time, +0x454 attack request. Its per-frame step 0x2fb840 runs after physics (via ChrCtrl v26 0x2eb920 → 0x2fbe00). EzState condition and command functions: 0x2ff5c0 and 0x302008 (object +4 = the ActionCtrl).</p>
+<p><strong>ChrIns</strong> (selection): +0x58 the animation-event receiver (vtable 0x185ae90; type 0 handler 0x2ac488, type 1 attack 0x2ac368), +0x134 .. +0x148 stamina state, +0x300 attack announcement, +0x304 special-effect list, +0x32c attack handles (+ 0xc per slot), +0x3c4 / +0x3c8 HP / maximum, +0x3cc / +0x3d0 MP, +0x3d4 / +0x3d8 stamina.</p>
+<h2 id="other-objects">Other objects</h2>
+<ul><li><strong>Attacks</strong> are handle-pooled collision objects with no vtable: pool 0x1b40808; create 0x334790, refresh 0x331c68, release 0x332838.</li><li><strong>The AI bus</strong>: a global message list telling AIs what their targets did; it becomes the brain&#x27;s +0x24 interrupt bits (ids from <code>ai_define.lua</code>). Dispatcher 0x681780, bits 0x6d5a00, senders 0x67ca18..0x67d170 <span class="badge code" title="Follows from reading the program; not yet checked in the running game">in the code</span>.</li><li>A second PlayerCtrl sits at (128.37, −0.42, −25.53) and never moves; not identified, not the phantom (another player&#x27;s character).</li></ul>
+<h2 id="words-that-mean-several-things">Words that mean several things</h2>
+<p>&quot;Controller&quot; has meant ChrCtrl, the physics body, the Havok proxy, the pad, and the manipulators in different notes; &quot;phantom&quot; means both Havok&#x27;s capsule phantom and the game&#x27;s phantom (another player); &quot;position&quot; means the feet (body +0x10), the capsule (feet + 0.3 or 0.8 up), or a point 1.5 m above the feet. These pages say which.</p>
+<p>Who runs what, and when: <a href="../des/update-order.html" title="Each frame the main thread updates every character (ChrIns v18 → ChrCtrl update), and a worker thread then runs that character&#x27;s physics step: a two-thread pipeline within the same frame.">Update order</a>.</p>
+<section class="foot">
+<h2>Sources</h2>
+<ul><li><code>decomp/ps3_lab/titles/demons_souls/docs/glossary.md</code></li></ul>
+<p>Categories: <a href="../category/characters.html">Characters</a>, <a href="../category/engine.html">Engine</a></p>
+<h2>Links here</h2>
+<ul class="list cols"><li><a href="../des/dantelion.html">Dantelion</a></li><li><a href="../des/stamina.html">Stamina</a></li></ul>
+</section>
+</main>
+<footer>Built 2026-11-25 15:48 with drafts.</footer>
+</body>
+</html>

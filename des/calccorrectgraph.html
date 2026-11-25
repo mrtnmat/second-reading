@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CalcCorrectGraph · Second Reading</title>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<header class="site"><a class="name" href="../index.html">Second Reading</a>
+<a href="../all.html">All pages</a><a href="../categories.html">Categories</a>
+<a href="../recent.html">Recent changes</a><a href="../wanted.html">Wanted pages</a></header>
+<main>
+<h1>CalcCorrectGraph</h1>
+<p class="meta"><a href="index.html">Demon&#x27;s Souls</a> · revised 2026-11-25 · <span class="draft">draft</span></p>
+<p class="lede">The piecewise curve the game uses to turn a stat into HP, MP, defence or weapon scaling: five breakpoints per row, each segment a power curve, in single precision.</p>
+<p>Param table 28 (<a href="../des/param-tables.html" title="The game&#x27;s data tables: 153 .param files with their 44 .paramdef definitions on the disc, reached in code by a table index 0..28.">Param tables</a>). Evaluator 0x225658(f1 = x, r4 = row id) → f1 <span class="badge code" title="Follows from reading the program; not yet checked in the running game">in the code</span>. Row layout (0x60 bytes, Paramdex <code>CACL_CORRECT_GRAPH_ST</code>): <code>stageMaxVal0..4</code> at +0x00, <code>stageMaxGrowVal0..4</code> at +0x18, <code>adjPt_maxGrowVal0..4</code> at +0x30, <code>init_inclination_soul</code> +0x44, <code>adjustment_value</code> +0x48, <code>boundry_inclination_soul</code> +0x4c.</p>
+<pre><code>x&#x27; = min(Val4, x)
+if x&#x27; &lt;= 0.0: return Grow0
+k = the first of 0..3 with Val[k+1] &gt;= x&#x27;
+d = Val[k+1] - Val[k];  span = Grow[k+1] - Grow[k];  adj = adjPt[k]
+if adj &gt;= 0: res = span * pow((x&#x27; - Val[k]) / d, adj) + Grow[k]
+else:        res = span * (1.0 - pow((d - (x&#x27; - Val[k])) / d, -adj)) + Grow[k]
+clamp res to [Grow[k], Grow[k+1]]</code></pre>
+<p>All single precision (<code>fsubs</code>, <code>fdivs</code>, <code>fmadds</code>). <code>pow</code> is the import behind 0x94f7f0 → stub 0x11a20; whether it is <code>pow</code> or <code>powf</code> isn&#x27;t identified (arguments and result are used as singles).</p>
+<h2 id="rows-in-use">Rows in use</h2>
+<div class="table"><table><thead><tr><th>Row</th><th>Used for</th><th>Val (stat breakpoints)</th><th>Grow (values)</th><th>adjPt</th></tr></thead><tbody><tr><td>100</td><td>maximum HP from Vitality</td><td>1, 15, 30, 50, 99</td><td>400, 682, 1100, 1500, 1900</td><td>1.1, 1.2, −1.2, −1.1</td></tr><tr><td>101</td><td>maximum MP from Will</td><td>1, 15, 40, 60, 99</td><td>0, 106, 280, 360, 450</td><td></td></tr><tr><td>102</td><td>defences from weighted stat sums</td><td>1, 80, 160, 260, 800</td><td>10, 10, 120, 170, 200</td><td>1.0, −1.1, −1.2, 1.0</td></tr><tr><td>0, 2, …</td><td>weapon stat scaling (by the weapon&#x27;s <code>correctType</code>)</td><td></td><td></td><td></td></tr><tr><td>200</td><td><code>init_inclination_soul</code> set: probably the level-up soul cost <span class="badge reading" title="Our interpretation of why: reasoned, not proven">our reading</span></td><td></td><td></td><td></td></tr></tbody></table></div>
+<p>Other callers not read yet: 0x229868 (rows 110, 111), 0x225a38 (row 0), 0x226778 and 0x22b158 (row 200). Uses: <a href="../des/player-stats.html" title="How the eight stats become maximum HP, MP and stamina and the physical, magic and fire defences, read from the code and fitted to the debug start&#x27;s recorded values.">Player stats</a>, <a href="../des/weapon-attack.html" title="How a weapon hit&#x27;s physical, magic and fire attack parts are made from the weapon&#x27;s base values, the Strength/Dexterity or Magic/Faith scaling curves, the stat requirements and the attack row&#x27;s correction.">Weapon attack</a>.</p>
+<section class="foot">
+<h2>Sources</h2>
+<ul><li><code>decomp/ps3_lab/titles/demons_souls/docs/player_stats.md</code></li></ul>
+<p>Categories: <a href="../category/formulas.html">Formulas</a>, <a href="../category/player.html">Player</a></p>
+<h2>Links here</h2>
+<ul class="list cols"><li><a href="../des/param-tables.html">Param tables</a></li><li><a href="../des/player-stats.html">Player stats</a></li><li><a href="../des/weapon-attack.html">Weapon attack</a></li></ul>
+</section>
+</main>
+<footer>Built 2026-11-25 15:48 with drafts.</footer>
+</body>
+</html>

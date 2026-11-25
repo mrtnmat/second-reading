@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Foot IK · Second Reading</title>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<header class="site"><a class="name" href="../index.html">Second Reading</a>
+<a href="../all.html">All pages</a><a href="../categories.html">Categories</a>
+<a href="../recent.html">Recent changes</a><a href="../wanted.html">Wanted pages</a></header>
+<main>
+<h1>Foot IK</h1>
+<p class="meta"><a href="index.html">Demon&#x27;s Souls</a> · revised 2026-11-25 · <span class="draft">draft</span></p>
+<p class="lede">Two Havok foot-placement solvers cast a ray under each foot against the high-resolution map collision and nudge the character&#x27;s model up or down by up to half a metre; rebuilt bit for bit from the game&#x27;s code.</p>
+<p>Owner task 2026-11-04, in stages. Tools: <code>tools/foot_ik.py</code> (model and checks), <code>plugin/foot_rec.c</code> (recorder), <code>probes/foot_walk.txt</code> (a walking route). The C version is <code>ps_foot_ray</code> in <code>sim/phys_step.c</code>.</p>
+<h2 id="what-it-does-code">What it does <span class="badge code" title="Follows from reading the program; not yet checked in the running game">in the code</span></h2>
+<ul><li>Each update, 0x2f0eb0 sets ChrCtrl +0x124 = 0 + ChrCtrl vt+0x64(...). The value written in update u is visible in the next update.</li><li>vt+0x64 is 0x2f5b08: it runs both feet (+0x1f8 right, +0x1fc left) through 0x1cd560. If neither foot hits, +0x204 = +0x204 × +0x220 (0.6, a decay). Otherwise, with v the smaller hit value (a missing foot counts as FLT_MAX), +0x204 = <code>fmadds(v, 0.2, +0x204)</code> clamped to [−0.5, 0.5].</li><li>0x1cd560 builds the <code>hkaFootPlacementIkSolver::Input</code> (the ankle from the pose&#x27;s model bone, worldFromModel from the character&#x27;s world rows, six gains of 0.8), solves with 0xff4dc0 (one ray, foot locking off) and returns the hit value <code>verticalError + body +0x124</code>.</li><li>The result moves only the world rows&#x27; y translation (−0.067 .. 0.080 m on a walk); the root movement and yaw do not depend on it (620 / 620 updates the same with it forced to 0) <span class="badge measured" title="Predicted from the code, then checked in the running game">measured</span>.</li></ul>
+<h2 id="the-foot-ray-code-measured">The foot ray <span class="badge code" title="Follows from reading the program; not yet checked in the running game">in the code</span> <span class="badge measured" title="Predicted from the code, then checked in the running game">measured</span></h2>
+<ul><li>castRay 0x1d0bf0 with filter info 0x20, which reaches collision layer 19: the <strong>high-resolution map bodies (set h)</strong>, not the low-resolution l bodies that the ground check and the character proxy see (<a href="../des/collision-world.html" title="The geometry Havok queries in a map: one fixed MOPP mesh body per map collision file in a high-res (h) and a low-res (l) set, placed by the MSB, plus object bodies. The player&#x27;s ground check and capsule touch the l set; the foot IK rays touch h.">Collision world</a>).</li><li><code>hkpWorld::castRay</code> (0x11bb590) walks the MOPP tree; triangle kernel <code>hkpTriangleShape::castRay</code> 0x1045fa0 (timer &quot;TtrcTriangle&quot;): plane test, <code>t = a / (a − b)</code>, three edge tests with tolerance −1e-4 |n|², normal scaled by one Newton reciprocal square root. Checked per call: 5,893 / 5,893 (1,114 hits with exact fraction and normal, 4,779 misses).</li><li>The closest hit wins; a triangle replaces it only when strictly closer, so order matters only for exact ties. Our MOPP walk gives the game&#x27;s triangle order in 1,193 of 1,244 casts and a superset in 50; the one exact tie resolves as in the game.</li><li>The C query matches all 1,244 casts of run footwalk3 (1,071 hits, 173 misses).</li></ul>
+<h2 id="the-ankle-pose">The ankle pose</h2>
+<ul><li>Right foot: bone 16 (R_Foot), chain Master 0, Lower_Root 1, Pelvis 2, R_Thigh 14, R_Calf 15. Left: bone 9, chain 0, 1, 2, 7, 8. Skeleton <code>CHR/C0000/c0000.anibnd</code> <code>skeleton.hkx</code>, 91 bones.</li><li>The animated pose is <strong>not made on the PPU</strong>: Havok&#x27;s PPU sampler and animated-skeleton functions are never called. The SPU job writes the model-space pose (<a href="../des/spu-animation.html" title="Havok&#x27;s SPU animation job (image spu_0009) samples up to three wavelet- or delta-compressed animations per character, blends them, renormalises and converts to model space; our Python rebuild gives every captured player pose bit for bit.">SPU animation</a>); the PPU derives local poses and runs the bone controllers (<a href="../des/pose-sync.html" title="The SPU writes each character&#x27;s pose in model space; the PPU makes local poses from it on demand and applies its bone controllers (Master yaw, Lower_Root turn, upper body, head) before the foot IK reads the ankle.">Pose sync</a>) and the foot IK.</li><li>worldFromModel: 0x52a48 transposes the world rows into an hkTransform and runs <code>hkMatrixDecomposition</code> (0x10a4640: polar iteration, at most 30 rounds, Shoemake quaternion). 1,243 / 1,243 bit-equal.</li></ul>
+<h2 id="checks-measured">Checks <span class="badge measured" title="Predicted from the code, then checked in the running game">measured</span></h2>
+<div class="table"><table><thead><tr><th>Part</th><th>footwalk3</th></tr></thead><tbody><tr><td>+0x124</td><td>621 / 621</td></tr><tr><td>+0x204 (both feet, gain, clamp)</td><td>621 / 621</td></tr><tr><td>hit value</td><td>1,242 / 1,242</td></tr><tr><td>solve</td><td>1,243 / 1,243</td></tr><tr><td>castRay</td><td>1,244 / 1,244</td></tr><tr><td>whole chain inside the locomotion model, with carried solver state</td><td>all bit-exact</td></tr><tr><td>ankle from our SPU job and pose sync (run footpose2)</td><td>1,194 / 1,194</td></tr></tbody></table></div>
+<h2 id="leg-writeback-2026-11-24-code">Leg writeback (2026-11-24) <span class="badge code" title="Follows from reading the program; not yet checked in the running game">in the code</span></h2>
+<ul><li>When the solver&#x27;s weight is active, 0xff4dc0 also bends the leg (two-joint solve 0xff6ad8: knee axis (0, −1, 0), cosine limits −0.95 and 0.55, knee angle by the law of cosines) and turns the ankle toward the contact normal. A missed ray can still write the pose while its weight decays.</li><li>After an accepted solve, the calf twist bone (LCalfTwist 12, RCalfTwist 19) takes the calf&#x27;s corrected X and Z columns.</li><li>The demo&#x27;s C version stays within 0.000213 m and 0.000275 rad of the game on all 3,340 calls with weight <span class="badge measured" title="Predicted from the code, then checked in the running game">measured</span>.</li><li>The gate: ActionCtrl +0xbe, set by TAE flag 0/28, which eleven player animations carry (7010–7013, 7020–7023, 7030, 7040, 7051). With it closed the solve skips both rays and fades.</li></ul>
+<section class="foot">
+<h2>Sources</h2>
+<ul><li><code>decomp/ps3_lab/titles/demons_souls/docs/foot_ik.md</code></li></ul>
+<p>Categories: <a href="../category/animation.html">Animation</a>, <a href="../category/characters.html">Characters</a></p>
+<h2>Links here</h2>
+<ul class="list cols"><li><a href="../des/c-port.html">C port</a></li><li><a href="../des/collision-world.html">Collision world</a></li><li><a href="../des/pose-sync.html">Pose sync</a></li><li><a href="../des/spu-animation.html">SPU animation</a></li></ul>
+</section>
+</main>
+<footer>Built 2026-11-25 15:48 with drafts.</footer>
+</body>
+</html>

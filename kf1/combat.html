@@ -3,59 +3,50 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>How combat really works · Second Reading</title>
+<title>Combat · Second Reading</title>
 <link rel="stylesheet" href="../style.css">
 </head>
 <body>
 <header class="site"><a class="name" href="../index.html">Second Reading</a>
-<a href="../glossary.html">Glossary</a><a href="../updates.html">Recently updated</a></header>
+<a href="../all.html">All pages</a><a href="../categories.html">Categories</a>
+<a href="../recent.html">Recent changes</a><a href="../wanted.html">Wanted pages</a></header>
 <main>
-<h1>How combat really works</h1>
-<p class="meta"><a href="index.html">King&#x27;s Field, read from the code</a>, part 4 · revised 2026-10-23 · <span class="draft">draft</span></p>
-
-<section class="short">
-<h2 id="in-short">In short</h2>
+<h1>Combat</h1>
+<p class="meta"><a href="index.html">King&#x27;s Field</a> · revised 2026-11-25 · <span class="draft">draft</span></p>
+<p class="lede">One small formula decides every hit, yours and the monsters&#x27;. Strength works on both sides of it, armour is counted oddly, and poison resistance is a plain percentage.</p>
 <p>Every hit in King&#x27;s Field goes through the same small formula, whether you are hitting a monster or a monster is hitting you. A few things about it were impossible to know for sure from playing alone:</p>
 <ul><li><strong>Strength works both ways.</strong> It makes your swings hurt more, and it also makes monsters&#x27; blows hurt <em>you</em> less.</li><li><strong>Armour counts its slash protection twice.</strong> What looks like a slip in the original program makes every piece of armour twice as good against slashing as its own numbers say. The game&#x27;s status screen has always shown the doubled number, so that is the number players have been writing down for three decades.</li><li><strong>No armour is a wall.</strong> More protection always helps, but each extra point helps less than the one before.</li><li><strong>Poison resistance is a plain percentage.</strong> A poison resistance of 30 means poison sticks 69 times out of 100. At 99 you are immune.</li></ul>
 <p>We know these things because we read the game&#x27;s program and then checked the predictions in the running game. Every prediction we tested matched exactly.</p>
-
-</section>
-<section>
-<h2 id="how-it-works">How it works</h2>
-<h3 id="five-kinds-of-damage">Five kinds of damage</h3>
+<h2 id="five-kinds-of-damage">Five kinds of damage</h2>
 <p>Every weapon has up to five attack values, one per kind of damage: <strong>slash</strong>, <strong>strike</strong>, <strong>thrust</strong>, <strong>holy</strong> and <strong>fire</strong>. A short sword is mostly a slashing weapon; an axe is mostly a striking one. Every monster has a defence value for each kind. When you hit something, the game works out the damage for each kind separately and adds the five results together.</p>
-<h3 id="the-curve">The curve</h3>
+<h2 id="the-curve">The curve</h2>
 <p>For each kind, the game compares your attack with the monster&#x27;s defence:</p>
 <ul><li>If your attack is higher, you get the difference, <strong>plus a bonus</strong>.</li><li>The bonus is big when your attack is high and the defence is low, and small the other way round. It shrinks as defence grows, but never quite to nothing (only rounding down can make a hit worthless).</li></ul>
 <p>So against a well-armoured monster you still chip away a little with every hit, and against a soft one damage climbs fast: roughly with the <em>square</em> of your attack once you are stronger than its defence <span class="badge code" title="Follows from reading the program; not yet checked in the running game">in the code</span>. Doubling a strong weapon&#x27;s attack against a weak monster can more than double the damage.</p>
 <p>The same curve runs the other way when a monster hits you, with your armour as the defence <span class="badge measured" title="Predicted from the code, then checked in the running game">measured</span>.</p>
-<h3 id="strength-on-both-sides">Strength, on both sides</h3>
-<p>Your strength (<a class="term" href="../glossary.html#str">STR</a>) is folded into the curve on both sides:</p>
+<h2 id="strength-on-both-sides">Strength, on both sides</h2>
+<p>Your strength (<a href="../kf1/str.html" title="The player&#x27;s strength.">STR</a>) is folded into the curve on both sides:</p>
 <ul><li>When you attack, every 5 points of STR adds one point of attack to each kind of damage your weapon <em>already has</em>. STR never adds fire damage to a sword that has none <span class="badge code" title="Follows from reading the program; not yet checked in the running game">in the code</span>.</li><li>When a monster attacks you, every 5 points of STR adds one point to <em>every</em> defence you have <span class="badge measured" title="Predicted from the code, then checked in the running game">measured</span>.</li></ul>
 <p>This second half surprised us. In our test, the same floor-1 monster (a Man Trap) that did 10 damage per hit to a new character did only 2 per hit when we raised the character&#x27;s STR from 20 to 100, with no armour at all <span class="badge measured" title="Predicted from the code, then checked in the running game">measured</span>.</p>
-<h3 id="the-swing-gauge">The swing gauge</h3>
-<p>The bar that fills up after you swing is the <a class="term" href="../glossary.html#swing-gauge">swing gauge</a>. Its level at the moment you press attack becomes the swing&#x27;s <strong>power</strong>: swing at half a gauge and you do half the damage <span class="badge measured" title="Predicted from the code, then checked in the running game">measured</span>. Magic always hits at full power <span class="badge measured" title="Predicted from the code, then checked in the running game">measured</span>.</p>
+<h2 id="the-swing-gauge">The swing gauge</h2>
+<p>The bar that fills up after you swing is the <a href="../kf1/swing-gauge.html" title="The bar that refills after every weapon swing.">swing gauge</a>. Its level at the moment you press attack becomes the swing&#x27;s <strong>power</strong>: swing at half a gauge and you do half the damage <span class="badge measured" title="Predicted from the code, then checked in the running game">measured</span>. Magic always hits at full power <span class="badge measured" title="Predicted from the code, then checked in the running game">measured</span>.</p>
 <p>How fast the gauge fills depends on your STR and on the weapon&#x27;s weight. With 20 STR, a Short Sword refills in about 1.1 seconds; the heavy Dragon Sword takes about 7.8 seconds, and still about 2 seconds at 80 STR <span class="badge code" title="Follows from reading the program; not yet checked in the running game">in the code</span>. After each swing the gauge rests for half a second before it starts filling again <span class="badge measured" title="Predicted from the code, then checked in the running game">measured</span>.</p>
-<h3 id="when-the-blow-lands-and-how-far-it-reaches">When the blow lands, and how far it reaches</h3>
+<h2 id="when-the-blow-lands-and-how-far-it-reaches">When the blow lands, and how far it reaches</h2>
 <p>Pressing attack doesn&#x27;t hit straight away. The game checks for a hit exactly once, about 0.55 seconds into the swing <span class="badge measured" title="Predicted from the code, then checked in the running game">measured</span>; one weapon, the Corissumaldo, checks after only 0.2 seconds <span class="badge code" title="Follows from reading the program; not yet checked in the running game">in the code</span>. At that moment it looks at a spot in front of you and asks whether a monster is close to it. How far ahead that spot sits is the weapon&#x27;s reach: about a third of a floor tile for the Short Sword, and about two thirds for the longest weapons, the Crescent Axe and the Flame Sword <span class="badge code" title="Follows from reading the program; not yet checked in the running game">in the code</span>.</p>
 <p>If the final damage rounds down to zero, the hit does nothing at all: no damage and no flinch <span class="badge code" title="Follows from reading the program; not yet checked in the running game">in the code</span>.</p>
-<h3 id="the-armour-quirk">The armour quirk</h3>
+<h2 id="the-armour-quirk">The armour quirk</h2>
 <p>When the game adds up your armour, it counts each piece&#x27;s <strong>slash</strong> defence twice. Strike, thrust and the rest are counted once, and your weapon is counted normally <span class="badge measured" title="Predicted from the code, then checked in the running game">measured</span>. It looks like a copy-and-paste slip in the original source code <span class="badge reading" title="Our interpretation of why: reasoned, not proven">our reading</span>, but it is how the game has always played: equipping a Breast Plate whose own numbers are 1 slash and 2 strike gives you 2 and 2 <span class="badge measured" title="Predicted from the code, then checked in the running game">measured</span>.</p>
 <p>Players had no way to see this. The item screens show no numbers, and the status screen shows the already-doubled total. Armour tables made by players match that screen, so they quietly list the doubled values <span class="badge reading" title="Our interpretation of why: reasoned, not proven">our reading</span>.</p>
-<h3 id="status-effects-from-hits">Status effects from hits</h3>
+<h2 id="status-effects-from-hits">Status effects from hits</h2>
 <p>Some monsters can poison, curse, darken or paralyse you when they hit. First the monster rolls its own chance, then your protection gets a say <span class="badge measured" title="Predicted from the code, then checked in the running game">measured</span>:</p>
 <ul><li><strong>Poison:</strong> your poison resistance is a straight percentage. At resistance 0 poison sticks almost every time; at 50 about half the time; at 99 or more never.</li><li><strong>Dark:</strong> wearing the Moon Charm blocks it completely.</li><li><strong>Curse</strong> lowers your STR by 20, which, as above, also lowers your defence against everything.</li></ul>
 <p>That last point can be dramatic. Strength counts toward defence, so a curse that takes a character&#x27;s STR from 20 down to 0 leaves them with almost no defence against fire. In our test, a wizard&#x27;s Fire Ball did 4,080 damage to such a character; the formula gives 152 without the curse <span class="badge measured" title="Predicted from the code, then checked in the running game">measured</span>.</p>
-<h3 id="small-things-settled-along-the-way">Small things settled along the way</h3>
-<ul><li>The Blood Mask costs <strong>8 STR</strong>, not 8 HP as some guides say. Its HP drain is a separate effect <span class="badge measured" title="Predicted from the code, then checked in the running game">measured</span>.</li><li>The Light Ring adds 5 holy attack, the Moon Charm 7 dark-magic defence, the Wind Blade Bracelet 7 fire defence, and the Twin-Headed Dragon Ring 8 MAG <span class="badge measured" title="Predicted from the code, then checked in the running game">measured</span>.</li><li>Spells use your magic power (<a class="term" href="../glossary.html#mag">MAG</a>) the way swings use STR <span class="badge measured" title="Predicted from the code, then checked in the running game">measured</span>.</li></ul>
-
-</section>
-<section class="details">
-<p class="shift">From here on it gets technical: formulas, memory addresses and how each claim was checked.</p>
-<h2 id="the-details">The details</h2>
-<p>All values below are in the game&#x27;s own units. Addresses are where things sit in the PlayStation&#x27;s memory while the 1994 Japanese release runs. Labels: <span class="badge measured" title="Predicted from the code, then checked in the running game">measured</span> means we predicted the number from the code and then saw exactly that number in the running game, in the <a class="term" href="../glossary.html#mednafen">Mednafen</a> emulator unless noted; <span class="badge code" title="Follows from reading the program; not yet checked in the running game">in the code</span> means it follows from the <a class="term" href="../glossary.html#decompile">decompiled</a> program but hasn&#x27;t been measured; <span class="badge reading" title="Our interpretation of why: reasoned, not proven">our reading</span> is our interpretation.</p>
+<h2 id="small-things-settled-along-the-way">Small things settled along the way</h2>
+<ul><li>The Blood Mask costs <strong>8 STR</strong>, not 8 HP as some guides say. Its HP drain is a separate effect <span class="badge measured" title="Predicted from the code, then checked in the running game">measured</span>.</li><li>The Light Ring adds 5 holy attack, the Moon Charm 7 dark-magic defence, the Wind Blade Bracelet 7 fire defence, and the Twin-Headed Dragon Ring 8 MAG <span class="badge measured" title="Predicted from the code, then checked in the running game">measured</span>.</li><li>Spells use your magic power (<a href="../kf1/mag.html" title="The player&#x27;s magic power.">MAG</a>) the way swings use STR <span class="badge measured" title="Predicted from the code, then checked in the running game">measured</span>.</li></ul>
+<h2 id="technical-details">Technical details</h2>
+<p>All values below are in the game&#x27;s own units. Addresses are where things sit in the PlayStation&#x27;s memory while the 1994 Japanese release runs. Labels: <span class="badge measured" title="Predicted from the code, then checked in the running game">measured</span> means we predicted the number from the code and then saw exactly that number in the running game, in the <a href="../general/mednafen.html" title="An accurate open-source emulator of several consoles, including the PlayStation.">Mednafen</a> emulator unless noted; <span class="badge code" title="Follows from reading the program; not yet checked in the running game">in the code</span> means it follows from the <a href="../general/decompile.html" title="To turn a program&#x27;s machine code back into readable source code, close to what the original programmers wrote.">decompiled</a> program but hasn&#x27;t been measured; <span class="badge reading" title="Our interpretation of why: reasoned, not proven">our reading</span> is our interpretation.</p>
 <h3 id="player-hits-monster">Player hits monster</h3>
-<p><code>kf_DamageEnemy</code> (<code>8002d120</code>) calls the shared curve <code>FUN_8002d078</code> once per damage type. Everything is scaled by 10 first, and all divisions round down (<a class="term" href="../glossary.html#integer-division">integer division</a>):</p>
+<p><code>kf_DamageEnemy</code> (<code>8002d120</code>) calls the shared curve <code>FUN_8002d078</code> once per damage type. Everything is scaled by 10 first, and all divisions round down (<a href="../general/integer-division.html" title="Division that drops everything after the decimal point: 7 ÷ 2 is 3, not 3.5.">integer division</a>):</p>
 <pre><code>A = 10*attack + 2*STR        (0 if attack == 0)
 D = 10*defence               (1 if defence == 0)
 r = max(0, A - D) + A*A / (2*D)
@@ -84,9 +75,15 @@ damage = (((sum of the five r + 5) / 10) * k &gt;&gt; 12) * m / 10</code></pre>
 <div class="table"><table><thead><tr><th>Bit</th><th>Status</th><th>Timer (updates)</th><th>Protection</th></tr></thead><tbody><tr><td><code>0x01</code></td><td>curse (STR −20)</td><td>600</td><td>none</td></tr><tr><td><code>0x02</code></td><td>dark</td><td>1,000</td><td>the Moon Charm blocks it</td></tr><tr><td><code>0x04</code></td><td>poison</td><td>600</td><td>sticks only if a roll of 0–99 exceeds poison defence</td></tr><tr><td><code>0x08</code></td><td>paralysis</td><td>300</td><td>none</td></tr></tbody></table></div>
 <p>Poison, measured over 600 tries per setting: it stuck 98.5 % of the time at defence 0, 89.2 % at 10, 68.0 % at 30, 48.8 % at 50, 18.0 % at 80 and 0 % at 99, against the predicted (99 − defence) % <span class="badge measured" title="Predicted from the code, then checked in the running game">measured</span>. Dark against a floor-3 Phantom: set without the charm, never set with it over 800 updates <span class="badge measured" title="Predicted from the code, then checked in the running game">measured</span>.</p>
 <h3 id="how-it-was-checked">How it was checked</h3>
-<p>The predictions were first tested in 2026-10-16 runs in DuckStation (nine cases, all exact), then re-run in Mednafen on 2026-10-20 and 2026-10-23. Each test puts the game in a real situation (a real monster on floor 1, armour equipped through the real menus), sets only the value under test in memory, and stops the emulator at the damage function with a <a class="term" href="../glossary.html#breakpoint">breakpoint</a> to read its inputs and outputs. Every case produced exactly the predicted number. Not yet measured: weapon reach and the rule that a zero-damage hit does nothing, both read from the code.</p>
+<p>The predictions were first tested in 2026-10-16 runs in DuckStation (nine cases, all exact), then re-run in Mednafen on 2026-10-20 and 2026-10-23. Each test puts the game in a real situation (a real monster on floor 1, armour equipped through the real menus), sets only the value under test in memory, and stops the emulator at the damage function with a <a href="../general/breakpoint.html" title="An instruction to an emulator to pause the game the moment it reaches a chosen spot in its program, so a script can look at what the game is about to compute.">breakpoint</a> to read its inputs and outputs. Every case produced exactly the predicted number. Not yet measured: weapon reach and the rule that a zero-damage hit does nothing, both read from the code.</p>
+<section class="foot">
+<h2>Sources</h2>
+<ul><li><code>decomp/psx_lab/titles/kf1/docs/systems/combat.md</code></li><li><code>decomp/psx_lab/titles/kf1/docs/design/player_and_feel.md</code></li><li><code>decomp/psx_lab/titles/kf1/docs/design/world.md</code></li></ul>
+<p>Categories: <a href="../category/combat.html">Combat</a></p>
+<h2>Links here</h2>
+<ul class="list cols"><li><a href="../kf1/levels-and-training.html">Levels and training</a></li><li><a href="../kf1/monsters-by-floor.html">Monsters by floor</a></li></ul>
 </section>
 </main>
-<footer>Built 2026-11-04 14:39 with drafts.</footer>
+<footer>Built 2026-11-25 15:48 with drafts.</footer>
 </body>
 </html>

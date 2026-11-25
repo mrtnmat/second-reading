@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Boss defeated banner · Second Reading</title>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<header class="site"><a class="name" href="../index.html">Second Reading</a>
+<a href="../all.html">All pages</a><a href="../categories.html">Categories</a>
+<a href="../recent.html">Recent changes</a><a href="../wanted.html">Wanted pages</a></header>
+<main>
+<h1>Boss defeated banner</h1>
+<p class="meta"><a href="index.html">Demon&#x27;s Souls</a> · revised 2026-11-25 · <span class="draft">draft</span></p>
+<p class="lede">The &quot;THE DEMON WAS DESTROYED&quot; banner is a texture, a two-line subtitle and a darkened band laid out by menu dialog F23, opened by a game flag about 7.1 s after the killing blow and held 4.3 s.</p>
+<p>Read for des_demo&#x27;s reimplementation; first case the <a href="../des/vanguard.html" title="The tutorial boss of m08_01, model c1030 with NpcParam 103000 (HP 1200 × 1.55 = 1860). Its AI picks one of six attacks by distance and HP; its clubs and feet carry hit volumes placed on FLVER dummies, reproduced from the game files within 0.1 mm.">Vanguard</a> (run vdeath2, 2026-11-10).</p>
+<h2 id="pieces-code">Pieces <span class="badge code" title="Follows from reading the program; not yet checked in the running game">in the code</span></h2>
+<ul><li><strong>The title is a picture.</strong> <code>MENU/menu.tpf</code> texture <code>Menu14</code>, 1024 × 128 BC1, gold capitals on black. Its siblings, all 1024 × 128: <code>Menu15</code> &quot;YOU DIED&quot; (dark red) and &quot;YOU REVIVED&quot; (green) on one sheet, <code>Menu16</code> &quot;YOU REGAINED LOST SOUL&quot;, <code>Menu17</code> &quot;TARGET WAS DESTROYED&quot;, <code>Menu18</code> &quot;BLACK PHANTOM WAS DESTROYED&quot;.</li><li><strong>The subtitle is text</strong>: <code>MSG/NA_ENGLISH/menu.msgbnd</code>, FMG entry 70, ids 11021 &quot;You shall obtain the Demon Soul... and a power&quot; and 11022 &quot;that is beyond human imagination.&quot; Other banners: 11001/11002, 11011/11012, 11031/11032. The Japanese disc also has English here, worded differently.</li><li>Font: <code>FONT/NA_ENGLISH/dsfont24</code> (<code>.ccm</code> glyph table and <code>.tpf</code> sheets; serif, 24 px cells), DRB font size 3.</li></ul>
+<h2 id="layout-menu-drb-dialog-f23-code">Layout: <code>menu.drb</code> dialog F23 <span class="badge code" title="Follows from reading the program; not yet checked in the running game">in the code</span></h2>
+<p>Read with SoulsFormatsNEXT&#x27;s DRB reader (<code>tools/drb_dump</code>). Seven sub-dialogs, one per banner, each 8 elements on a 1280 × 720 screen. <code>F23_DemonDestroy</code>, back to front:</p>
+<div class="table"><table><thead><tr><th>Element</th><th>Shape</th><th>Where</th><th>What</th></tr></thead><tbody><tr><td>BG</td><td>flat rect</td><td>(0,0)–(1280,720)</td><td>black at alpha 150</td></tr><tr><td>BG_grad00</td><td>gradient</td><td>(0,283)–(1280,327)</td><td>black, alpha 0 → 255 downwards</td></tr><tr><td>BG_bar</td><td>flat rect</td><td>(0,327)–(1280,431)</td><td>solid black band</td></tr><tr><td>BG_grad01</td><td>gradient</td><td>(0,431)–(1280,475)</td><td>black, 255 → 0</td></tr><tr><td>main_text_demon</td><td>sprite, additive</td><td>(128,296)–(1152,424)</td><td><code>Menu14</code>, 1:1</td></tr><tr><td>sub_text00, 01</td><td>text, additive, centred</td><td>(367,409)–(913,429), (367,431)–(913,451)</td><td>11021, 11022 in (255, 209, 97)</td></tr><tr><td>F23_frame</td><td>sub-dialog</td><td>(86,307)–(1194,316), (86,395)–(1194,404)</td><td>two thin lines from <code>Menu13</code></td></tr></tbody></table></div>
+<h2 id="animation-code">Animation <span class="badge code" title="Follows from reading the program; not yet checked in the running game">in the code</span></h2>
+<p>Keys in frames, 60 a second by the run&#x27;s timing <span class="badge reading" title="Our interpretation of why: reasoned, not proven">our reading</span>; every key eases with a cubic (control points (1/3, 0), (2/3, 1)).</p>
+<div class="table"><table><thead><tr><th>Element</th><th>Keys</th></tr></thead><tbody><tr><td>band, gradients, frame</td><td>alpha 0 at 0 → 255 at 30</td></tr><tr><td>title</td><td>x offset −500 → 0 and alpha 0 → 255 between 15 and 40</td></tr><tr><td>subtitle</td><td>alpha 0 at 45 → 255 at 90</td></tr><tr><td>close (all)</td><td>the fade-out played reversed, alpha 255 → 0 over 60</td></tr></tbody></table></div>
+<p>The menu state machine <code>MENU/f23-00.esd</code> opens F23 when game flag <code>env(1004, 53)</code> becomes non-zero (1–7 picks the banner) and closes it when <code>env(1004, 94) == 1</code>. So the hold is timed in game code; the writer of flag 94 is not traced.</p>
+<h2 id="in-the-game-measured">In the game <span class="badge measured" title="Predicted from the code, then checked in the running game">measured</span></h2>
+<p>Frame dumps every 0.1 s of game time (run vdeath2), times after the killing hit:</p>
+<div class="table"><table><thead><tr><th>After the hit</th><th>On screen</th></tr></thead><tbody><tr><td>~7.0 s</td><td>the Vanguard&#x27;s body still stands, boss bar shown</td></tr><tr><td>~7.1 s</td><td>a white burst where the body was; the two lines open into the dark band</td></tr><tr><td>~7.4 s</td><td>the title slides in from the left, fading in, slowing down</td></tr><tr><td>~7.8 s</td><td>title in place</td></tr><tr><td>~8.1 s</td><td>subtitle appears; boss bar gone in the same frame</td></tr><tr><td>4.3 s held</td><td>the darkened scene slowly brightens</td></tr><tr><td>~12.2 s</td><td>everything fades out over about 0.3 s</td></tr><tr><td>~12.6 s</td><td>gone; the dropped soul glows where the body was</td></tr></tbody></table></div>
+<p>7.1 s is about the length of death animation 2200 (7.33 s); that its end starts the banner is <span class="badge reading" title="Our interpretation of why: reasoned, not proven">our reading</span>.</p>
+<p><strong>Sound</strong> (run vbanner1): <code>s777777777</code> at the Vanguard at 4.2 s and again at 7.0 s (the white burst); **<code>v888888888</code>** (ds_bgm_other, ATRAC3plus stereo, 1.83 s, no position) at 7.2 s with the banner; <code>s777777776</code> at 8.2 s away from the body. See <a href="../des/sound.html" title="139 sound banks of three files each, played by FromSoftware&#x27;s MagicOrchestra2 (an XACT-like model): a name picks a sound row, the row a random group, the group&#x27;s tracks a random wave. All 3,295 clips decode; the settings are read from code and checked on runs.">Sound</a>.</p>
+<section class="foot">
+<h2>Sources</h2>
+<ul><li><code>decomp/ps3_lab/titles/demons_souls/docs/boss_banner.md</code></li></ul>
+<p>Categories: <a href="../category/menus.html">Menus</a>, <a href="../category/presentation.html">Presentation</a></p>
+<h2>Links here</h2>
+<ul class="list cols"><li><a href="../des/vanguard.html">Vanguard</a></li></ul>
+</section>
+</main>
+<footer>Built 2026-11-25 15:48 with drafts.</footer>
+</body>
+</html>

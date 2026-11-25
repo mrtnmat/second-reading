@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Weapon attack · Second Reading</title>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<header class="site"><a class="name" href="../index.html">Second Reading</a>
+<a href="../all.html">All pages</a><a href="../categories.html">Categories</a>
+<a href="../recent.html">Recent changes</a><a href="../wanted.html">Wanted pages</a></header>
+<main>
+<h1>Weapon attack</h1>
+<p class="meta"><a href="index.html">Demon&#x27;s Souls</a> · revised 2026-11-25 · <span class="draft">draft</span></p>
+<p class="lede">How a weapon hit&#x27;s physical, magic and fire attack parts are made from the weapon&#x27;s base values, the Strength/Dexterity or Magic/Faith scaling curves, the stat requirements and the attack row&#x27;s correction.</p>
+<p>Read 2026-11-14 <span class="badge code" title="Follows from reading the program; not yet checked in the running game">in the code</span>; one recorded fit. 0x229dc8 makes the three attack parts of a hit (physical, magic, fire), which go into the damage record (see <a href="../des/hit-response.html" title="What a character does with a hit that reached it: the handler ChrIns v107 runs the damage calculation, ApplyDamage, the grab check, effects, knockback and the after-hit stage, and passes a reaction code, a direction class and a hit kind to the state machine, which picks the reaction animation.">Hit response</a>). Arguments: the three outputs, the stats object, weapon ids A and B (B &lt; 0: A for both), the hit&#x27;s info, a caller factor f1 and a stack byte.</p>
+<h2 id="one-stat-s-factor-0x225ae8-requirement-stat-graph-row-correction">One stat&#x27;s factor: 0x225ae8(requirement, stat, graph row, correction %)</h2>
+<pre><code>if stat &lt; requirement and requirement &gt; 0:                 below the requirement
+    A = 20.0;  B = 20.0;  k = (B - 100) / (1 - A*A)
+    x = (1 - stat / requirement) * 100;  m = min(x, A)
+    if byte [0x1b3c884] != 0: k = -k
+    a = A, but 0.0 when k &lt;= 0
+    return ((m - a) * (k * (m - a)) + (100 - a * (k * a))) / 100
+if percent &lt;= 0: return 1.0
+return (percent / 100) * (graph(row, stat) / 100) + 1.0</code></pre>
+<p>The penalty runs from 1.0 when just short to 0.198 when 20 % or more short. The byte at 0x1b3c884 is in bss; its value is not recorded (taken as 0). <code>graph</code> is <a href="../des/calccorrectgraph.html" title="The piecewise curve the game uses to turn a stat into HP, MP, defence or weapon scaling: five breakpoints per row, each segment a power curve, in single precision.">CalcCorrectGraph</a>.</p>
+<h2 id="the-weapon-path-info-byte-0x48-0">The weapon path (info byte +0x48 = 0)</h2>
+<p>W1 = EquipParamWeapon[A], W2 = EquipParamWeapon[B], P = the AtkParam row of the hit. For each part:</p>
+<pre><code>base = W1.attackBase&lt;e&gt; (+ W2.attackBase&lt;e&gt; when A != B and B &gt;= 0)
+F    = 1 + (a - 1) + (b - 1) when a &gt;= 1 and b &gt;= 1, else min(a, b)
+       physical: a = factor(W2.properStrength, Strength, W2.correctType, W2.correctStrength)
+                 b = factor(W2.properAgility,  Dexterity, ..,            W2.correctAgility)
+                 Strength counts × 1.5 when info byte +0x49 is set (probably two-handed {reading})
+       magic and fire: a = (properMagic, Magic, correctMagic), b = (properFaith, Faith, correctFaith)
+part = P.atk&lt;e&gt;Correction * base * F * f1 * info rate * T * Q * L + info addend
+T = (W1.throwAtkRate + 100) * 0.01 when info byte +0x54 is set, else 1.0
+Q = a factor by W1.qwcType 1 / 2 / 3 (world tendency; type 2: value / 100 * 0.5 + 1.0) when the stack byte is set
+L = sqrt(Luck) / 10 + 1.0 when W1.isLuckCorrect, else 1.0</code></pre>
+<p>The other path (info byte +0x48 set) uses the AtkParam row&#x27;s own <code>atkPhys</code>… values: see <a href="../des/hit-response.html" title="What a character does with a hit that reached it: the handler ChrIns v107 runs the damage calculation, ApplyDamage, the grab check, effects, knockback and the after-hit stage, and passes a reaction code, a direction class and a hit kind to the state machine, which picks the reaction animation.">Hit response</a>.</p>
+<h2 id="fit-measured">Fit <span class="badge measured" title="Predicted from the code, then checked in the running game">measured</span></h2>
+<p>Debug start (every stat 50), right weapon 20110, the Broadsword +10: attackBasePhysics 160, correctStrength 35, correctAgility 62, correctType 2, graph row 2 at 50 = 80; AtkParam_Pc 230002 (atkPhysCorrection 1.0):</p>
+<p>160 × (1 + 0.35 × 0.8 + 0.62 × 0.8) = <strong>284.16</strong>, the recorded physical part of its sword hits; the port&#x27;s C check gives the same float.</p>
+<p>R2 and other attacks differ by their AtkParam_Pc row&#x27;s correction: the Broadsword&#x27;s R1 rows 230002 / 230010 / 230020 have 1.0, its R2 row 230100 has 1.45.</p>
+<p>Not run: the requirement penalty, two weapons summed, T, Q and L. The fields used confirm the stat order: +0x54 Strength, +0x5c Dexterity, +0x64 Magic, +0x6c Faith, +0x74 Luck.</p>
+<section class="foot">
+<h2>Sources</h2>
+<ul><li><code>decomp/ps3_lab/titles/demons_souls/docs/player_stats.md</code></li></ul>
+<p>Categories: <a href="../category/combat.html">Combat</a>, <a href="../category/formulas.html">Formulas</a></p>
+<h2>Links here</h2>
+<ul class="list cols"><li><a href="../des/calccorrectgraph.html">CalcCorrectGraph</a></li><li><a href="../des/hold-mode.html">Hold mode</a></li><li><a href="../des/player-stats.html">Player stats</a></li></ul>
+</section>
+</main>
+<footer>Built 2026-11-25 15:48 with drafts.</footer>
+</body>
+</html>
