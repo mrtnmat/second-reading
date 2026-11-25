@@ -12,7 +12,7 @@
 <a href="../recent.html">Recent changes</a><a href="../wanted.html">Wanted pages</a></header>
 <main>
 <h1>File formats</h1>
-<p class="meta"><a href="index.html">Demon&#x27;s Souls</a> · revised 2026-11-25 · <span class="draft">draft</span></p>
+<p class="meta"><a href="index.html">Demon&#x27;s Souls</a> · revised 2026-11-25</p>
 <p class="lede">The disc&#x27;s 12,515 files in 62 types, which reader opens each, and what the game actually loads in a run. Every type the game loads has a reader except the sound tables and breakobj.</p>
 <p>12,515 files, 8.5 GB, 62 types; most types exist twice, plain and <code>.dcx</code> <span class="badge code" title="Follows from reading the program; not yet checked in the running game">in the code</span>. Census tool: <code>titles/demons_souls/tools/format_census.py</code> (about 3 s; each reader tried on the first, middle and last file of its type).</p>
 <ul><li><strong>Compression:</strong> every <code>.dcx</code> is DCX_EDGE (zlib with a known framing; Soulstruct decompresses it). The game opens the <code>.dcx</code> forms, so these are probably what the Edge zlib SPU program inflates (<a href="../des/spu-programs.html" title="The 12 SPU program images and 2 job modules the game carries, named from their own strings; in a fight the SPUs mostly run zlib, a task dispatcher and audio, and Havok takes under 1 % of the process.">SPU programs</a>) <span class="badge reading" title="Our interpretation of why: reasoned, not proven">our reading</span>.</li><li><strong>Encryption:</strong> 26 <code>.sdat</code> files (NPDRM): the ESD, Lua, menu-ESD and talk scripts, opened through <code>cellFsSdataOpen</code>. Plain <code>.dcx</code> copies sit beside them, so the content is readable.</li></ul>
@@ -31,6 +31,6 @@
 <ul class="list cols"><li><a href="../des/event-scripts.html">Event scripts</a></li></ul>
 </section>
 </main>
-<footer>Built 2026-11-25 15:48 with drafts.</footer>
+<footer>Built 2026-11-25 15:53.</footer>
 </body>
 </html>

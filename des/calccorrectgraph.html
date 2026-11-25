@@ -12,7 +12,7 @@
 <a href="../recent.html">Recent changes</a><a href="../wanted.html">Wanted pages</a></header>
 <main>
 <h1>CalcCorrectGraph</h1>
-<p class="meta"><a href="index.html">Demon&#x27;s Souls</a> · revised 2026-11-25 · <span class="draft">draft</span></p>
+<p class="meta"><a href="index.html">Demon&#x27;s Souls</a> · revised 2026-11-25</p>
 <p class="lede">The piecewise curve the game uses to turn a stat into HP, MP, defence or weapon scaling: five breakpoints per row, each segment a power curve, in single precision.</p>
 <p>Param table 28 (<a href="../des/param-tables.html" title="The game&#x27;s data tables: 153 .param files with their 44 .paramdef definitions on the disc, reached in code by a table index 0..28.">Param tables</a>). Evaluator 0x225658(f1 = x, r4 = row id) → f1 <span class="badge code" title="Follows from reading the program; not yet checked in the running game">in the code</span>. Row layout (0x60 bytes, Paramdex <code>CACL_CORRECT_GRAPH_ST</code>): <code>stageMaxVal0..4</code> at +0x00, <code>stageMaxGrowVal0..4</code> at +0x18, <code>adjPt_maxGrowVal0..4</code> at +0x30, <code>init_inclination_soul</code> +0x44, <code>adjustment_value</code> +0x48, <code>boundry_inclination_soul</code> +0x4c.</p>
 <pre><code>x&#x27; = min(Val4, x)
@@ -34,6 +34,6 @@ clamp res to [Grow[k], Grow[k+1]]</code></pre>
 <ul class="list cols"><li><a href="../des/param-tables.html">Param tables</a></li><li><a href="../des/player-stats.html">Player stats</a></li><li><a href="../des/weapon-attack.html">Weapon attack</a></li></ul>
 </section>
 </main>
-<footer>Built 2026-11-25 15:48 with drafts.</footer>
+<footer>Built 2026-11-25 15:53.</footer>
 </body>
 </html>

@@ -12,7 +12,7 @@
 <a href="../recent.html">Recent changes</a><a href="../wanted.html">Wanted pages</a></header>
 <main>
 <h1>Sound</h1>
-<p class="meta"><a href="index.html">Demon&#x27;s Souls</a> · revised 2026-11-25 · <span class="draft">draft</span></p>
+<p class="meta"><a href="index.html">Demon&#x27;s Souls</a> · revised 2026-11-25</p>
 <p class="lede">139 sound banks of three files each, played by FromSoftware&#x27;s MagicOrchestra2 (an XACT-like model): a name picks a sound row, the row a random group, the group&#x27;s tracks a random wave. All 3,295 clips decode; the settings are read from code and checked on runs.</p>
 <p>Tool <code>tools/sound_des.py</code> (<code>census</code>, <code>decodeall</code>, <code>link</code>, <code>bank</code>, <code>settings</code>, <code>mgs</code>, <code>runcheck</code>, <code>wav</code>, <code>fields</code>); recorder <code>plugin/snd_rec.c</code>. ATRAC3plus decodes through FFmpeg (PyAV); VAG through the shared SPU-ADPCM decoder <code>decomp/tools/psx_vab.py</code>. How animations and hits name sounds: <a href="../des/footstep-and-impact-sounds.html" title="Animation events name sounds as a letter plus nine digits; footsteps add the floor code (the material under the feet mod 100) and body sounds the body code. Weapon impacts build z names from the hit. Every request in the checked runs matches the prediction.">Footstep and impact sounds</a>.</p>
 <h2 id="the-banks-code">The banks <span class="badge code" title="Follows from reading the program; not yet checked in the running game">in the code</span></h2>
@@ -44,6 +44,6 @@ pitch  = group pitch + Σ (target-1 instances), clamped to ±12 semitones</code>
 <ul class="list cols"><li><a href="../des/boss-defeated-banner.html">Boss defeated banner</a></li><li><a href="../des/file-formats.html">File formats</a></li><li><a href="../des/footstep-and-impact-sounds.html">Footstep and impact sounds</a></li></ul>
 </section>
 </main>
-<footer>Built 2026-11-25 15:48 with drafts.</footer>
+<footer>Built 2026-11-25 15:53.</footer>
 </body>
 </html>

@@ -12,7 +12,7 @@
 <a href="../recent.html">Recent changes</a><a href="../wanted.html">Wanted pages</a></header>
 <main>
 <h1>Facing</h1>
-<p class="meta"><a href="index.html">Demon&#x27;s Souls</a> · revised 2026-11-25 · <span class="draft">draft</span></p>
+<p class="meta"><a href="index.html">Demon&#x27;s Souls</a> · revised 2026-11-25</p>
 <p class="lede">How the player&#x27;s yaw (body +0x04) is made each update, reproduced bit for bit in float32: the stick rotated by the camera, atan2f, a wrap, a ±70° pitch clamp; then the world matrix rows rebuilt from it and the Master stick input that the locomotion reads.</p>
 <p>Work of 2026-11-04 and 05, in the recompiled port&#x27;s float32 operation order. Code: <code>tools/facing_f32.py</code>, <code>tools/world_rows.py</code>, <code>tools/stick_dir.py</code>; used by <code>tools/loco_model.py</code>. See <a href="../des/locomotion.html" title="How the player&#x27;s stick becomes the body&#x27;s request each update: the pad curve, the walk / run / dash choice, the animation mixer that blends root motion, the Master bone&#x27;s yaw and the movement scale. Modelled in float32 and bit-equal on every update of the frozen walking runs.">Locomotion</a> for the wider model.</p>
 <h2 id="the-chain-per-update-code-measured">The chain, per update <span class="badge code" title="Follows from reading the program; not yet checked in the running game">in the code</span> <span class="badge measured" title="Predicted from the code, then checked in the running game">measured</span></h2>
@@ -43,6 +43,6 @@
 <ul class="list cols"><li><a href="../des/c-port.html">C port</a></li><li><a href="../des/locomotion.html">Locomotion</a></li></ul>
 </section>
 </main>
-<footer>Built 2026-11-25 15:48 with drafts.</footer>
+<footer>Built 2026-11-25 15:53.</footer>
 </body>
 </html>

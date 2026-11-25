@@ -12,7 +12,7 @@
 <a href="../recent.html">Recent changes</a><a href="../wanted.html">Wanted pages</a></header>
 <main>
 <h1>Code map</h1>
-<p class="meta"><a href="index.html">Demon&#x27;s Souls</a> · revised 2026-11-25 · <span class="draft">draft</span></p>
+<p class="meta"><a href="index.html">Demon&#x27;s Souls</a> · revised 2026-11-25</p>
 <p class="lede">The US EBOOT holds 73,295 functions in 25.4 MB of PPU code with no symbols: about 9 MB is the game itself, the rest is the Dantelion engine, Havok, FFX effects and Lua.</p>
 <h2 id="the-binary-code">The binary <span class="badge code" title="Follows from reading the program; not yet checked in the running game">in the code</span></h2>
 <ul><li>No symbol table. 73,295 functions in ps3recomp&#x27;s split, 25.4 MB of PPU code, median function 96 bytes. 389 imports from 25 PS3 system libraries. 685 functions contain an inline lv2 syscall.</li><li>One &quot;function&quot; at 0x16b8520 is 1.6 MB long: a wrong boundary at the end of the code (import stubs and data).</li><li>About 1,100 functions are named by the script binding tables, records of {name, ?, function descriptor, ?} that hand C++ functions to Lua: <code>SetSuperArmor</code>, <code>RevivePlayer</code>, <code>GetNpcThinkParamID</code>, <code>WarpNextStageKick</code>, <code>SetBossGauge</code>, <code>IsBattleState</code>, <code>CreateLeechDemon</code>… The names are what Lua calls them; checked by decompiling GetDist, GetDistY, SetTimer and GetLife.</li><li>57 thread names of the form <code>Class::Method</code>, such as <code>ChrInsManThread::Thread</code> and <code>DsSaveLoadMan::AsyncGetHddFreeSizeThread</code>.</li></ul>
@@ -38,6 +38,6 @@
 <ul class="list cols"><li><a href="../des/dantelion.html">Dantelion</a></li><li><a href="../des/event-scripts.html">Event scripts</a></li><li><a href="../des/recomp-port.html">Recomp port</a></li></ul>
 </section>
 </main>
-<footer>Built 2026-11-25 15:48 with drafts.</footer>
+<footer>Built 2026-11-25 15:53.</footer>
 </body>
 </html>

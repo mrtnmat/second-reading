@@ -12,7 +12,7 @@
 <a href="../recent.html">Recent changes</a><a href="../wanted.html">Wanted pages</a></header>
 <main>
 <h1>Weapon attack</h1>
-<p class="meta"><a href="index.html">Demon&#x27;s Souls</a> · revised 2026-11-25 · <span class="draft">draft</span></p>
+<p class="meta"><a href="index.html">Demon&#x27;s Souls</a> · revised 2026-11-25</p>
 <p class="lede">How a weapon hit&#x27;s physical, magic and fire attack parts are made from the weapon&#x27;s base values, the Strength/Dexterity or Magic/Faith scaling curves, the stat requirements and the attack row&#x27;s correction.</p>
 <p>Read 2026-11-14 <span class="badge code" title="Follows from reading the program; not yet checked in the running game">in the code</span>; one recorded fit. 0x229dc8 makes the three attack parts of a hit (physical, magic, fire), which go into the damage record (see <a href="../des/hit-response.html" title="What a character does with a hit that reached it: the handler ChrIns v107 runs the damage calculation, ApplyDamage, the grab check, effects, knockback and the after-hit stage, and passes a reaction code, a direction class and a hit kind to the state machine, which picks the reaction animation.">Hit response</a>). Arguments: the three outputs, the stats object, weapon ids A and B (B &lt; 0: A for both), the hit&#x27;s info, a caller factor f1 and a stack byte.</p>
 <h2 id="one-stat-s-factor-0x225ae8-requirement-stat-graph-row-correction">One stat&#x27;s factor: 0x225ae8(requirement, stat, graph row, correction %)</h2>
@@ -51,6 +51,6 @@ L = sqrt(Luck) / 10 + 1.0 when W1.isLuckCorrect, else 1.0</code></pre>
 <ul class="list cols"><li><a href="../des/calccorrectgraph.html">CalcCorrectGraph</a></li><li><a href="../des/hold-mode.html">Hold mode</a></li><li><a href="../des/player-stats.html">Player stats</a></li></ul>
 </section>
 </main>
-<footer>Built 2026-11-25 15:48 with drafts.</footer>
+<footer>Built 2026-11-25 15:53.</footer>
 </body>
 </html>

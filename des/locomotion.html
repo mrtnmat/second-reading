@@ -12,7 +12,7 @@
 <a href="../recent.html">Recent changes</a><a href="../wanted.html">Wanted pages</a></header>
 <main>
 <h1>Locomotion</h1>
-<p class="meta"><a href="index.html">Demon&#x27;s Souls</a> · revised 2026-11-25 · <span class="draft">draft</span></p>
+<p class="meta"><a href="index.html">Demon&#x27;s Souls</a> · revised 2026-11-25</p>
 <p class="lede">How the player&#x27;s stick becomes the body&#x27;s request each update: the pad curve, the walk / run / dash choice, the animation mixer that blends root motion, the Master bone&#x27;s yaw and the movement scale. Modelled in float32 and bit-equal on every update of the frozen walking runs.</p>
 <p>Assignment (owner, 2026-11-03): how <a href="../des/dantelion.html" title="FromSoftware&#x27;s own engine library. The game has no RTTI, but Dantelion&#x27;s reflection system names 941 runtime classes; our structural atlas maps 4,910 classes with their constructors, parents, virtual slots and fields from the code alone.">Dantelion</a> makes the body fields that the <a href="../des/movement-step.html" title="The per-frame movement of every character&#x27;s body: a request velocity from root motion, Havok&#x27;s character proxy (casts, manifold, surface planes, simplex solver), a ground check and a snap. Reproduced headless and bit for bit over whole recordings, contacts and MOPP order included, and frozen as the lab&#x27;s physics baseline.">Movement step</a> reads during walking, turning and dashing at 30 fps, as a model checked frame by frame against the game. Recorder <code>plugin/loco_rec.c</code>; model <code>tools/loco_model.py</code> (classes LocoChoice, MapStart, MasterYaw, LocoStepper), <code>tools/rootmo32.py</code>, <code>tools/mixer_reader.py</code>; probe <code>probes/loco_walk.txt</code> (stand, walk, run, turn, reverse, dash, stop) in runs locowalk1..8, locogap1, mix_moves2. Lab labels: confirmed code → <span class="badge code" title="Follows from reading the program; not yet checked in the running game">in the code</span>; confirmed run → <span class="badge measured" title="Predicted from the code, then checked in the running game">measured</span>; approximation, hypothesis → <span class="badge reading" title="Our interpretation of why: reasoned, not proven">our reading</span>.</p>
 <h2 id="order-inside-one-update-code">Order inside one update <span class="badge code" title="Follows from reading the program; not yet checked in the running game">in the code</span></h2>
@@ -46,6 +46,6 @@
 <ul class="list cols"><li><a href="../des/c-port.html">C port</a></li><li><a href="../des/event-scripts.html">Event scripts</a></li><li><a href="../des/facing.html">Facing</a></li><li><a href="../des/hold-mode.html">Hold mode</a></li><li><a href="../des/player-and-enemy-code.html">Player and enemy code</a></li></ul>
 </section>
 </main>
-<footer>Built 2026-11-25 15:48 with drafts.</footer>
+<footer>Built 2026-11-25 15:53.</footer>
 </body>
 </html>

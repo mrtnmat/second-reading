@@ -12,7 +12,7 @@
 <a href="../recent.html">Recent changes</a><a href="../wanted.html">Wanted pages</a></header>
 <main>
 <h1>Damage formula</h1>
-<p class="meta"><a href="index.html">Demon&#x27;s Souls</a> · revised 2026-11-25 · <span class="draft">draft</span></p>
+<p class="meta"><a href="index.html">Demon&#x27;s Souls</a> · revised 2026-11-25</p>
 <p class="lede">The HP damage of a hit is three piecewise curves of attack over defence, one per element, summed and scaled; reproduced bit for bit on 21 hits. Also why the debug start cannot die, and the zero-damage &quot;landing attack&quot;.</p>
 <p>Part of the <a href="../des/hit-response.html" title="What a character does with a hit that reached it: the handler ChrIns v107 runs the damage calculation, ApplyDamage, the grab check, effects, knockback and the after-hit stage, and passes a reaction code, a direction class and a hit kind to the state machine, which picks the reaction animation.">Hit response</a>. Runs vdmg2..4, velig1..2, vdoor1..2 (2026-11-04), param data 2026-11-12. Tools: <code>plugin/dmg_rec.c</code> (entry hooks on the parts, the formula, the curve and ApplyDamage) and <code>tools/dmg_check.py</code> (our 0x223e38 / 0x223bd0 in float32).</p>
 <h2 id="the-call-code">The call <span class="badge code" title="Follows from reading the program; not yet checked in the running game">in the code</span></h2>
@@ -42,6 +42,6 @@
 <ul class="list cols"><li><a href="../des/guard.html">Guard</a></li><li><a href="../des/hit-response.html">Hit response</a></li><li><a href="../des/vanguard.html">Vanguard</a></li></ul>
 </section>
 </main>
-<footer>Built 2026-11-25 15:48 with drafts.</footer>
+<footer>Built 2026-11-25 15:53.</footer>
 </body>
 </html>

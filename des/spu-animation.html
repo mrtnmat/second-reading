@@ -12,7 +12,7 @@
 <a href="../recent.html">Recent changes</a><a href="../wanted.html">Wanted pages</a></header>
 <main>
 <h1>SPU animation</h1>
-<p class="meta"><a href="index.html">Demon&#x27;s Souls</a> · revised 2026-11-25 · <span class="draft">draft</span></p>
+<p class="meta"><a href="index.html">Demon&#x27;s Souls</a> · revised 2026-11-25</p>
 <p class="lede">Havok&#x27;s SPU animation job (image spu_0009) samples up to three wavelet- or delta-compressed animations per character, blends them, renormalises and converts to model space; our Python rebuild gives every captured player pose bit for bit.</p>
 <p>Image <code>spu_0009_at_0180C600</code> (<a href="../des/spu-programs.html" title="The 12 SPU program images and 2 job modules the game carries, named from their own strings; in a fight the SPUs mostly run zlib, a task dispatcher and audio, and Havok takes under 1 % of the process.">SPU programs</a>). Owner approval 2026-11-04 for the player animation path, in stages: the job boundary, an independent evaluator, then the pose fed back to the PPU (<a href="../des/foot-ik.html" title="Two Havok foot-placement solvers cast a ray under each foot against the high-resolution map collision and nudge the character&#x27;s model up or down by up to half a metre; rebuilt bit for bit from the game&#x27;s code.">Foot IK</a>, <a href="../des/pose-sync.html" title="The SPU writes each character&#x27;s pose in model space; the PPU makes local poses from it on demand and applies its bone controllers (Master yaw, Lower_Root turn, upper body, head) before the foot IK reads the ankle.">Pose sync</a>). Tools: <code>tools/spu_dis.py</code> (survey), <code>tools/spu_harness.py</code> (replay), <code>tools/spu_anim.py</code> (our evaluator).</p>
 <h2 id="the-image-code">The image <span class="badge code" title="Follows from reading the program; not yet checked in the running game">in the code</span></h2>
@@ -39,6 +39,6 @@
 <ul class="list cols"><li><a href="../des/foot-ik.html">Foot IK</a></li><li><a href="../des/pose-sync.html">Pose sync</a></li><li><a href="../des/spu-programs.html">SPU programs</a></li></ul>
 </section>
 </main>
-<footer>Built 2026-11-25 15:48 with drafts.</footer>
+<footer>Built 2026-11-25 15:53.</footer>
 </body>
 </html>

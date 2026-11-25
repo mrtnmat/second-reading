@@ -12,7 +12,7 @@
 <a href="../recent.html">Recent changes</a><a href="../wanted.html">Wanted pages</a></header>
 <main>
 <h1>Movement step</h1>
-<p class="meta"><a href="index.html">Demon&#x27;s Souls</a> · revised 2026-11-25 · <span class="draft">draft</span></p>
+<p class="meta"><a href="index.html">Demon&#x27;s Souls</a> · revised 2026-11-25</p>
 <p class="lede">The per-frame movement of every character&#x27;s body: a request velocity from root motion, Havok&#x27;s character proxy (casts, manifold, surface planes, simplex solver), a ground check and a snap. Reproduced headless and bit for bit over whole recordings, contacts and MOPP order included, and frozen as the lab&#x27;s physics baseline.</p>
 <p>Assignment (owner, 2026-11-03): rebuild one character movement step headless from a recorded start state, without calling the game&#x27;s movement or Havok code, and check it value by value. The reference is the recomp, not PS3 hardware. Recorder <code>plugin/step_rec.c</code> (raw float32 words into <code>step_rec.csv</code>); model and stage comparison <code>tools/move_step.py</code>, <code>step_gen.py</code>, <code>contact_gen.py</code>, <code>ground_gen.py</code>, <code>frame_chain.py</code>; since 2026-11-07 the arithmetic runs in C (<code>sim/phys_step.c</code> and others; see <a href="../des/c-port.html" title="Since 2026-11-07 the lab&#x27;s simulation runs in C (sim/*.c → des_sim.dll), module by module, each switched only after a bit-for-bit twin check against the Python it replaced. One whole physics step and one whole player update run in C with no Python, replayed from recordings, and drive the des_demo port.">C port</a>). Lab labels: confirmed → <span class="badge code" title="Follows from reading the program; not yet checked in the running game">in the code</span> / <span class="badge measured" title="Predicted from the code, then checked in the running game">measured</span>; fitted and hypotheses → <span class="badge reading" title="Our interpretation of why: reasoned, not proven">our reading</span>.</p>
 <h2 id="the-step-code-order-code">The step (code order) <span class="badge code" title="Follows from reading the program; not yet checked in the running game">in the code</span></h2>
@@ -62,6 +62,6 @@ else  +0xb0.y = −dist (grounded); steep (+0x33) when n.y &lt; cos 35°;
 <ul class="list cols"><li><a href="../des/c-port.html">C port</a></li><li><a href="../des/collision-world.html">Collision world</a></li><li><a href="../des/facing.html">Facing</a></li><li><a href="../des/knockback.html">Knockback</a></li><li><a href="../des/locomotion.html">Locomotion</a></li><li><a href="../des/player-and-enemy-code.html">Player and enemy code</a></li><li><a href="../des/update-order.html">Update order</a></li><li><a href="../des/vanguard.html">Vanguard</a></li></ul>
 </section>
 </main>
-<footer>Built 2026-11-25 15:48 with drafts.</footer>
+<footer>Built 2026-11-25 15:53.</footer>
 </body>
 </html>

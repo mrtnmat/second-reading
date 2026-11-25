@@ -12,7 +12,7 @@
 <a href="../recent.html">Recent changes</a><a href="../wanted.html">Wanted pages</a></header>
 <main>
 <h1>Hit response</h1>
-<p class="meta"><a href="index.html">Demon&#x27;s Souls</a> · revised 2026-11-25 · <span class="draft">draft</span></p>
+<p class="meta"><a href="index.html">Demon&#x27;s Souls</a> · revised 2026-11-25</p>
 <p class="lede">What a character does with a hit that reached it: the handler ChrIns v107 runs the damage calculation, ApplyDamage, the grab check, effects, knockback and the after-hit stage, and passes a reaction code, a direction class and a hit kind to the state machine, which picks the reaction animation.</p>
 <p>Starts where the hit resolver (ChrDamageResolver::v5 0x26d668) hands the hit record to the target&#x27;s vt+0x1a8. The handler is one function in every character class. Read with Ghidra and <code>tools/ppu_dis.py</code>, then checked in runs against the <a href="../des/vanguard.html" title="The tutorial boss of m08_01, model c1030 with NpcParam 103000 (HP 1200 × 1.55 = 1860). Its AI picks one of six attacks by distance and HP; its clubs and feet carry hit volumes placed on FLVER dummies, reproduced from the game files within 0.1 mm.">Vanguard</a> (vresp1..3c, vwalk2..3, velig, vdmg, vgbrk3, vguard9; 2026-11-03..24). Lab labels: &quot;confirmed&quot; → <span class="badge code" title="Follows from reading the program; not yet checked in the running game">in the code</span> or <span class="badge measured" title="Predicted from the code, then checked in the running game">measured</span>; &quot;strong&quot;, &quot;weak&quot; and hypotheses → <span class="badge reading" title="Our interpretation of why: reasoned, not proven">our reading</span>.</p>
 <p>Outside source: the community recomp notes (<code>DemonsSoulsRecomp/docs/55-dev-cheats.md</code>) had read the damage calculation 0x285678 and ApplyDamage 0x280dc8; this agrees and adds the stages they left unnamed. One difference: rec+0x15c is a second number from the formula, not the HP damage (that is rec+0x14c) <span class="badge code" title="Follows from reading the program; not yet checked in the running game">in the code</span>.</p>
@@ -62,6 +62,6 @@ guard 4: 0 1 1 1 3 1 1 3</code></pre>
 <ul class="list cols"><li><a href="../des/c-port.html">C port</a></li><li><a href="../des/damage-formula.html">Damage formula</a></li><li><a href="../des/footstep-and-impact-sounds.html">Footstep and impact sounds</a></li><li><a href="../des/guard.html">Guard</a></li><li><a href="../des/knockback.html">Knockback</a></li><li><a href="../des/vanguard.html">Vanguard</a></li><li><a href="../des/weapon-attack.html">Weapon attack</a></li></ul>
 </section>
 </main>
-<footer>Built 2026-11-25 15:48 with drafts.</footer>
+<footer>Built 2026-11-25 15:53.</footer>
 </body>
 </html>
