@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HUD · Second Reading</title>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<header class="site"><a class="name" href="../index.html">Second Reading</a>
+<a href="../all.html">All pages</a><a href="../categories.html">Categories</a>
+<a href="../recent.html">Recent changes</a><a href="../wanted.html">Wanted pages</a></header>
+<main>
+<h1>HUD</h1>
+<p class="meta"><a href="index.html">Demon&#x27;s Souls</a> · revised 2026-12-11</p>
+<p class="lede">The HUD layout and fonts come from menu assets. The game scales the gauges against fixed caps and animates the HP trail and the displayed soul total.</p>
+<h2 id="layout-and-visibility-code">Layout and visibility <span class="badge code" title="Follows from reading the program; not yet checked in the running game">in the code</span></h2>
+<p>The main F20-00 dialog contains 86 elements. The status row reserves 19 slots, and the equip slots are separate dialogs. The <code>f20.esd</code> selector exposes four combinations: all, gauges only, slots only and hidden. The writer that chooses those modes is still open.</p>
+<p>The gauges&#x27; design width is 732 px. Each full bar scales by the character&#x27;s maximum divided by its design cap.</p>
+<div class="table"><table><thead><tr><th>Gauge</th><th>Cap</th><th>Example measured full width</th></tr></thead><tbody><tr><td>HP</td><td>1,900</td><td>578 px at 1,500 HP</td></tr><tr><td>MP</td><td>648</td><td>367.1 px at 325 MP</td></tr><tr><td>Stamina</td><td>400</td><td>292.8 px at 160 stamina</td></tr></tbody></table></div>
+<p>The boss bar has a separate design width of 667 px. Its scaling rule remains open. See <a href="../des/boss-defeated-banner.html" title="The &quot;THE DEMON WAS DESTROYED&quot; banner is a texture, a two-line subtitle and a darkened band laid out by menu dialog F23, opened by a game flag about 7.1 s after the killing blow and held 4.3 s.">Boss defeated banner</a> for the separate timed presentation.</p>
+<h2 id="hp-trail-and-souls-measured">HP trail and souls <span class="badge measured" title="Predicted from the code, then checked in the running game">measured</span></h2>
+<p>In the recorded drops the HP trail held for 30 updates, then fell by 0.024 of the bar per update down to the front. During a refill it held for 30 updates and rose by 0.096 per update. At a 1,500 HP maximum the 30 HP test drop started a trail, while an 8 HP drop did not. The threshold lies between those measured widths of 3.1 and 11.6 px.</p>
+<p>When the remaining gain is above 10, 100, 1,000 or 10,000, the soul counter advances by 2, 12, 112 or 1,112 per update respectively, using the highest applicable threshold. At ten or below it advances by one. The gain text stayed for 46 updates after the counter reached its final value in the four checked gains. Counts above 100,000, the area-name fade and the menu-hide path remain open.</p>
+<section class="foot">
+<h2>Sources</h2>
+<ul><li><code>decomp/ps3_lab/titles/demons_souls/docs/hud.md</code></li><li><code>decomp/ps3_lab/titles/demons_souls/docs/boss_banner.md</code></li></ul>
+<p>Categories: <a href="../category/menus.html">Menus</a>, <a href="../category/player.html">Player</a></p>
+</section>
+</main>
+<footer>Built 2026-12-11 00:59.</footer>
+</body>
+</html>

@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nexus services · Second Reading</title>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<header class="site"><a class="name" href="../index.html">Second Reading</a>
+<a href="../all.html">All pages</a><a href="../categories.html">Categories</a>
+<a href="../recent.html">Recent changes</a><a href="../wanted.html">Wanted pages</a></header>
+<main>
+<h1>Nexus services</h1>
+<p class="meta"><a href="index.html">Demon&#x27;s Souls</a> · revised 2026-12-11</p>
+<p class="lede">Talk EzState commands open level-up, storage, smith and merchant menus. Shop ranges and the NPCs that use them are recoverable from the map and its scripts.</p>
+<h2 id="menus-and-stock-code">Menus and stock <span class="badge code" title="Follows from reading the program; not yet checked in the running game">in the code</span></h2>
+<p>The Nexus character entity ID matches the number in its talk script, <code>SCRIPT/TALK/tNNNN.esd</code>, for all 18 character parts in the map census.</p>
+<div class="table"><table><thead><tr><th>NPC</th><th>Entity</th><th>Command and service</th></tr></thead><tbody><tr><td>Maiden in Black</td><td>615</td><td>31, level-up</td></tr><tr><td>Stockpile Thomas</td><td>687</td><td>30 (take item), 34 (deposit item)</td></tr><tr><td>Blacksmith Boldwin</td><td>694</td><td>24 (upgrade), 23 (repair), 22 (goods rows 9000–9099)</td></tr><tr><td>Patches</td><td>693</td><td>22, goods rows 6000–6299, selected by progression</td></tr><tr><td>Freke&#x27;s Apprentice / Freke / Yuria</td><td>681 / 617 / 689</td><td>26 (spell purchase), 28 (spell memory)</td></tr><tr><td>Disciple of God / Urbain</td><td>683 / 690</td><td>27 (miracle purchase), 29 (miracle memory)</td></tr></tbody></table></div>
+<p>Thomas and Boldwin are available from the start. The Maiden&#x27;s service follows the first boss soul. Patches&#x27; later stock depends on area bosses. At two, his list adds Sticky White Stuff and Cat&#x27;s Ring. The Cat&#x27;s Ring costs 40,000 souls and has stock one.</p>
+<h2 id="level-cost-code">Level cost <span class="badge code" title="Follows from reading the program; not yet checked in the running game">in the code</span></h2>
+<p>Soul level is the sum of the eight stats minus 80, clamped to 0–999 by the getter. Let n be the current stat sum plus one. Row 200 of <a href="../des/calccorrectgraph.html" title="The piecewise curve the game uses to turn a stat into HP, MP, defence or weapon scaling: five breakpoints per row, each segment a power curve, in single precision.">CalcCorrectGraph</a> gives <code>roundf((0.02 × max(n − 92, 0) + 0.1) × n² + 1)</code> in single precision. The rule matched 6,004 cases against the lifted code. Level 1 to 2 costs 673 souls, 50 to 51 costs 15,103, and 99 to 100 costs 60,265. Each stat caps at 99, giving attainable soul level 712.</p>
+<h2 id="storage-and-upgrades-code">Storage and upgrades <span class="badge code" title="Follows from reading the program; not yet checked in the running game">in the code</span></h2>
+<p>Storage has 2,048 twenty-byte rows at the object at game data +0x478. Each item occupies a row. A packed word holds its category in the high four bits and item ID in the low 28. Deposits have an additional per-item limit of 99 or 999 for arrows and bolts. The equipped-weapon deposit path is still open.</p>
+<p>Each upgrade is an EquipParamWeapon row. <code>originEquipWep</code> identifies its predecessor, <code>materialSetId</code> points to the materials and quantities, <code>basicPrice</code> gives the soul cost, and <code>customShopType</code> controls smith availability. See <a href="../des/shop-screen.html" title="The basic shop uses menu.drb panels and a menu EzState script. Native dialog code checks the buy attempt, writes the quantity and commits the purchase.">Shop screen</a> for the purchase dialog and <a href="../des/saving.html" title="Save requests are polled each frame and written by a job thread. The character record stores stats, equipment, inventory, map-state bits and conditional position data.">Saving</a> for storage offsets.</p>
+<section class="foot">
+<h2>Sources</h2>
+<ul><li><code>decomp/ps3_lab/titles/demons_souls/docs/nexus_services.md</code></li><li><code>decomp/ps3_lab/titles/demons_souls/docs/talk_esd.md</code></li></ul>
+<p>Categories: <a href="../category/npcs.html">NPCs</a>, <a href="../category/menus.html">Menus</a>, <a href="../category/items.html">Items</a></p>
+<h2>Links here</h2>
+<ul class="list cols"><li><a href="../des/shop-screen.html">Shop screen</a></li><li><a href="../des/nexus.html">The Nexus</a></li></ul>
+</section>
+</main>
+<footer>Built 2026-12-11 00:59.</footer>
+</body>
+</html>

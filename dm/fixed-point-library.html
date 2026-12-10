@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fixed-point library · Second Reading</title>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<header class="site"><a class="name" href="../index.html">Second Reading</a>
+<a href="../all.html">All pages</a><a href="../categories.html">Categories</a>
+<a href="../recent.html">Recent changes</a><a href="../wanted.html">Wanted pages</a></header>
+<main>
+<h1>Fixed-point library</h1>
+<p class="meta"><a href="index.html">Dave Mirra Freestyle BMX</a> · revised 2026-11-26</p>
+<p class="lede">The game&#x27;s 16.16 fixed-point routines in the boot EXE (multiply, divide, square roots, lengths, 12-word matrices) and its sine, arcsine, arccosine and arctangent tables, none of which equals a formula.</p>
+<p>Main EXE <code>80035288</code>–<code>80036460</code>, read from the disassembly: several leaf routines take arguments in <code>t6</code>/<code>t7</code> or through globals, which the decompiler loses. The Python copy is <code>tools/fixed.py</code>; the port&#x27;s is <code>dm_fixed</code>.</p>
+<h2 id="routines-code">Routines <span class="badge code" title="Follows from reading the program; not yet checked in the running game">in the code</span></h2>
+<div class="table"><table><thead><tr><th>Address</th><th>Does</th></tr></thead><tbody><tr><td><code>80035288</code></td><td>multiply: bits 16..47 of the 64-bit product</td></tr><tr><td><code>800352b4</code></td><td>divide: quotient &lt;&lt; 16 plus the scaled remainder (<code>8003847c</code> the same with 12 bits)</td></tr><tr><td><code>80035354</code>, <code>8003539c</code></td><td>digit-by-digit square root (the remainder compare is signed)</td></tr><tr><td><code>8003590c</code></td><td>length: 64-bit sum of squares, the integer root above 0x7fff</td></tr><tr><td><code>80035538</code></td><td>2D length: <code>slti hi, 0x8000</code> sign-extends, so ordinary values take the integer root (whole-unit precision); the port keeps it</td></tr><tr><td><code>80035d60</code></td><td>v&#x27; = v0 row0 + v1 row1 + v2 row2 + t</td></tr><tr><td><code>8003517c</code></td><td>rows of m = b × m</td></tr><tr><td><code>80035e98</code>, <code>80036064</code>, <code>80036230</code></td><td>rotations: turn two columns of all four rows</td></tr><tr><td><code>80035b88</code></td><td>dot product</td></tr><tr><td><code>8003542c</code></td><td>arccos to an s16 angle</td></tr><tr><td><code>800358a0</code></td><td>vector × scalar</td></tr><tr><td><code>80035698</code></td><td>vector add (a += b)</td></tr></tbody></table></div>
+<p>Matrices are 12 words: rows (the images of x, y, z) and a translation. Angles are s16, 0x10000 a turn.</p>
+<h2 id="tables-code">Tables <span class="badge code" title="Follows from reading the program; not yet checked in the running game">in the code</span></h2>
+<p>Exported by <code>tables.py</code> into the port&#x27;s <code>fixed.bin</code>:</p>
+<div class="table"><table><thead><tr><th>Table</th><th>Where</th></tr></thead><tbody><tr><td>sine, 4096 × i32</td><td><code>8006b9ec</code></td></tr><tr><td>arcsine, 4097 × s16, centred</td><td><code>800799f4</code></td></tr><tr><td>arccosine, 4097 × s16, centred</td><td><code>8007b9f8</code></td></tr><tr><td>arctangent, 2049 × s16</td><td><code>8007c9fc</code></td></tr></tbody></table></div>
+<p>None equals a formula: the sine differs from trunc(sin × 65536) in 42–58 entries depending on the precision and the value of pi used, and the arccosine from the nearest fit in 6–151. So a bit-exact port must carry the tables.</p>
+<p>The draw uses a separate 12-bit sine/cosine table for <code>RotMatrix</code> (<code>80082ad0</code>, equal to round(sin, cos × 4096)): <a href="../dm/motions-and-pose.html" title="The motion bank (MOTION.ZAL, 238 clips in the original): clips of rate records in two channels (rider body and bike), played one tick per 30 Hz update, and the part-rotation rules that pose and draw the rider and bike.">Motions and pose</a>.</p>
+<h2 id="on-the-pc-code">On the PC <span class="badge code" title="Follows from reading the program; not yet checked in the running game">in the code</span></h2>
+<p>The <a href="../dm/pc-release.html" title="The European Windows release (2000): an InstallShield disc, a SecuROM-wrapped MSVC 6 executable from the same game sources, riding the same code paths and tables at the same 30 Hz but in floats instead of 16.16 fixed point.">PC release</a> has none of these tables and no call to the multiply: its physics runs in x87 floats with the design decimals (gravity 1.58 where the PSX holds 103546 = 1.579987).</p>
+<section class="foot">
+<h2>Sources</h2>
+<ul><li><code>decomp/psx_lab/titles/dave_mirra/docs/08_riding.md</code></li><li><code>decomp/psx_lab/titles/dave_mirra/docs/01_disc.md</code></li></ul>
+<p>Categories: <a href="../category/riding.html">Riding</a>, <a href="../category/program.html">Program</a></p>
+<h2>Links here</h2>
+<ul class="list cols"><li><a href="../dm/bar-turn-and-reach.html">Bar turn and reach</a></li><li><a href="../dm/pc-release.html">PC release</a></li><li><a href="../dm/riding-physics.html">Riding physics</a></li><li><a href="../dm/trick-score.html">Trick score</a></li></ul>
+</section>
+</main>
+<footer>Built 2026-12-11 00:59.</footer>
+</body>
+</html>

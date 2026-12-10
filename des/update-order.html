@@ -26,14 +26,15 @@
 <p>Other per-character functions: 0x2e9b50 (ChrCtrl vt +0x6c, slot 27) animation and root motion; 0x302008 EzState command handler (101 = can move); 0x274e30 (ChrIns v28) a position getter.</p>
 <p>Open: &quot;can move&quot; is ChrCtrl +0x1a4 by the debug printer and ChrCtrl +0x178 by the code that locks moving and turning; not resolved.</p>
 <p>The step in full, rebuilt and checked bit for bit: <a href="../des/movement-step.html" title="The per-frame movement of every character&#x27;s body: a request velocity from root motion, Havok&#x27;s character proxy (casts, manifold, surface planes, simplex solver), a ground check and a snap. Reproduced headless and bit for bit over whole recordings, contacts and MOPP order included, and frozen as the lab&#x27;s physics baseline.">Movement step</a>.</p>
+<p>Which threads: later runs (atk2, sync1) show the per-character loop 0x2986b8 running inside a job that the game&#x27;s frame function 0x144160 kicks and then waits for, so the &quot;main thread&quot; above is that job&#x27;s thread and the frame is sequential for a simulator. See <a href="../des/action-pipeline.html#frame-order-and-threads-code-measured" title="How an enemy&#x27;s choice becomes a swing that hits: the AI only asks for an animation id, the character&#x27;s EzState script plays it, a TAE event keeps a pooled attack object alive, and a pool pass after the character update sweeps its shape through Havok and sends each new target to a resolver picked by double dispatch.">Action pipeline § Frame order and threads</a>.</p>
 <section class="foot">
 <h2>Sources</h2>
 <ul><li><code>decomp/ps3_lab/titles/demons_souls/docs/glossary.md</code></li><li><code>decomp/ps3_lab/titles/demons_souls/docs/stamina.md</code></li></ul>
 <p>Categories: <a href="../category/characters.html">Characters</a>, <a href="../category/engine.html">Engine</a></p>
 <h2>Links here</h2>
-<ul class="list cols"><li><a href="../des/character-objects.html">Character objects</a></li><li><a href="../des/event-scripts.html">Event scripts</a></li><li><a href="../des/locomotion.html">Locomotion</a></li><li><a href="../des/player-and-enemy-code.html">Player and enemy code</a></li></ul>
+<ul class="list cols"><li><a href="../des/action-pipeline.html">Action pipeline</a></li><li><a href="../des/character-objects.html">Character objects</a></li><li><a href="../des/event-scripts.html">Event scripts</a></li><li><a href="../des/havok-in-the-game.html">Havok in the game</a></li><li><a href="../des/locomotion.html">Locomotion</a></li><li><a href="../des/player-and-enemy-code.html">Player and enemy code</a></li></ul>
 </section>
 </main>
-<footer>Built 2026-11-25 15:53.</footer>
+<footer>Built 2026-12-11 00:59.</footer>
 </body>
 </html>

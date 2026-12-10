@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Manuals · Second Reading</title>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<header class="site"><a class="name" href="../index.html">Second Reading</a>
+<a href="../all.html">All pages</a><a href="../categories.html">Categories</a>
+<a href="../recent.html">Recent changes</a><a href="../wanted.html">Wanted pages</a></header>
+<main>
+<h1>Manuals</h1>
+<p class="meta"><a href="index.html">Dave Mirra Freestyle BMX</a> · revised 2026-11-26</p>
+<p class="lede">The manual (state 4): DOWN DOWN or UP UP on landing raises a wheel, the physics balances the bike about the grounded wheel toward a target pitch, and a meter shows the error; a balanced manual lasts until the ground changes.</p>
+<p>Confirmed at runtime on 5 tapes (<code>manual</code>, <code>manualup</code>, <code>manualramp</code>, <code>manualrampup</code>, <code>manualhop</code>; run ride-20261024-193033): all enter state 4 and the port equals every update, 110 of them with a wheel up <span class="badge measured" title="Predicted from the code, then checked in the running game">measured</span>.</p>
+<h2 id="entry-code-measured">Entry <span class="badge code" title="Follows from reading the program; not yet checked in the running game">in the code</span> <span class="badge measured" title="Predicted from the code, then checked in the running game">measured</span></h2>
+<p>On landing (the air state, <a href="../dm/controller.html" title="The rider&#x27;s controller at 800be244, run once per update before the physics: pad copy and gesture buffer, a 4-level state stack with seven states, the ground&#x27;s actions (roll, pedal, brake, crouch, backward), the yaw, and the clip it plays; 1,052 updates bit for bit.">Controller</a>): the last two gestures DOWN DOWN with the stick&#x27;s y past +0.5 sets flags 0x100000 (front wheel up, the manual); UP UP with y past −0.5 sets 0x200000 (rear wheel up, the nose manual). Both need flags 0x400000, which the <a href="../dm/ground-physics.html" title="Mode 0: two wheels with suspension probes, wall probes, spring and damper, drive, drag and rolling drag per surface, a body frame between the wheels that leans with the yaw, and the ground pass that places the actors; 583/583 updates bit for bit.">Ground physics</a> sets when one wheel is down with its up within 50° of level.</p>
+<h2 id="state-4-code">State 4 <span class="badge code" title="Follows from reading the program; not yet checked in the running game">in the code</span></h2>
+<p><code>800c0258</code>: mode 1 → state 1, clip 21, flags 0x8000000; mode 2 → state 6; without 0x400000 → state 0 (which keeps 0x300000). Else the ground&#x27;s yaw, then its action table <code>800890e0</code>, which is the last entry of <code>800890b4</code>: its one action is <code>800c2fb0</code>, the manual on an edge (<a href="../dm/grinds-and-lips.html" title="Grind edges (EDGE chunks and grindable props) and lip lines (EDGL), the lip&#x27;s guide that makes a quarter-pipe air, the take-off rules from a lip, the approach search, and modes 3–6: the flights, the grind&#x27;s balance and the stall; 12 tapes, 379 checks.">Grinds and lips</a>). Trick names: move 44/45 are the manuals (<a href="../dm/trick-names.html" title="The trick list kept per run (up to 7 entries with trick, grab, repeat count, spin, flips, modifiers), the name builder with its special names (flair, truck driver, flail, no footer can-can), and the string tables; the port equals the game on every traced update of 65 tapes.">Trick names</a>).</p>
+<h2 id="physics-of-the-raised-wheel-code-measured">Physics of the raised wheel <span class="badge code" title="Follows from reading the program; not yet checked in the running game">in the code</span> <span class="badge measured" title="Predicted from the code, then checked in the running game">measured</span></h2>
+<p>Only branch on 0x300000 (tested as one):</p>
+<ul><li><code>800c97f0</code>: before the ordinary probe, a raised wheel with the other down probes along its own wheel&#x27;s ground normal.</li><li><code>800ca8b0</code>: <strong>no gravity</strong>. The velocity loses its part along the grounded wheel&#x27;s normal, then gets pushes along it: sin(target − a) × wheelbase × −0.075, where a is the angle between the body&#x27;s forward and the grounded wheel&#x27;s rolling direction and the target is the rolling direction&#x27;s climb + 25° (front up) or + 40° (rear up), at most 60°. <strong>Balance</strong> +0x428 = −(target − a) / 45°, clamped to ±1. Then sin(+0x454) × wheelbase; the yaw rate × 0.15 (at most 0x38e) turns it; gravity&#x27;s part along the axle is added.</li><li>Drag in the manual: 0x83 = 0.2 % per update (<code>800c2fb0</code>).</li></ul>
+<h2 id="balance-meter-code-measured">Balance meter <span class="badge code" title="Follows from reading the program; not yet checked in the running game">in the code</span> <span class="badge measured" title="Predicted from the code, then checked in the running game">measured</span></h2>
+<p>HUD element 6 (handler table <code>800edf58</code> + 6 × 0x18: build <code>800e7f30</code>, set <code>800e8198</code>, show <code>800e811c</code>). The trick list&#x27;s last call (<code>800d54c4</code>) sets it to +0x428 while state level 0 is 4, else 0; 0 hides it, so grinds show no meter. On the 512 × 240 screen:</p>
+<ul><li>a frame of four 1-pixel lines (x 170 and 193, y 80 to 159; black, semi-transparent);</li><li>two vertical gradients of 22 × 39 at x 171, y 81 and 120 (red 0xb02010 at the ends, green 0x20b010 in the middle, semi-transparent);</li><li>a white bar 22 × 2 at x 171, top at 118 + (+0x428 × 44.57).</li></ul>
+<p>Original frame: <code>tools/hud_shot.py manual 215 240</code> (frame 240 shows the meter mid-manual with the height scale still up). The bar&#x27;s travel is 74..162, past the frame by at most 6 px above and 3 below. The owner remembers it going significantly further (2026-11-03): open, not seen in a trace.</p>
+<h2 id="how-long-it-lasts-measured">How long it lasts <span class="badge measured" title="Predicted from the code, then checked in the running game">measured</span></h2>
+<p>Run ride-20261103-205915, tape <code>balanced_h2</code> (written by the port&#x27;s <code>tools/airtime.c</code>): the riding mark&#x27;s jump with trick 9 into a nose wheelie, then UP while the balance is below −0.1, DOWN above +0.1, else nothing.</p>
+<ul><li>Held 266 updates (8.9 s), the balance within about ±0.1, the rear wheel ~40° up, no input on ~60 % of updates.</li><li>Speed fell 10.74 → 9.03 over 175 updates (~0.01 per update).</li><li>It ended where the ground changed (a new face, the speed down to 4.7 in 4 updates), not at a speed limit or the balance. Banked 26,625 with two entries (× 1.5).</li><li>With UP held instead: 73 updates (the frame tips near vertical, leaves the ground and crashes); with nothing or DOWN: 4–6 (the raised wheel drops).</li><li>Landed nearly level (no trick) the raised wheel touched down after 4–13 updates whatever the pad did.</li></ul>
+<p>The score pays the manual&#x27;s hold at full rate however stale the move (<a href="../dm/trick-score.html#freshness-measured-code" title="How a run is scored (trick and grab bases, repeat, freshness, spin, modifiers, holds, variety), how it is banked into the total, the 7-entry limit, freshness that never recovers in a session, and the records; 8,070 of 8,070 traced snapshots recomputed exactly.">Trick score § Freshness</a>). What this does in play (the runaway, the floating wheel, flags outliving state 4) is in the port&#x27;s <code>docs/original_glitches.md</code>.</p>
+<section class="foot">
+<h2>Sources</h2>
+<ul><li><code>decomp/psx_lab/titles/dave_mirra/docs/08_riding.md</code></li></ul>
+<p>Categories: <a href="../category/riding.html">Riding</a></p>
+<h2>Links here</h2>
+<ul class="list cols"><li><a href="../dm/air-physics.html">Air physics</a></li><li><a href="../dm/controller.html">Controller</a></li><li><a href="../dm/ground-physics.html">Ground physics</a></li><li><a href="../dm/ride-traces.html">Ride traces</a></li><li><a href="../dm/rider-record.html">Rider record</a></li><li><a href="../dm/trick-hud.html">Trick HUD</a></li></ul>
+</section>
+</main>
+<footer>Built 2026-12-11 00:59.</footer>
+</body>
+</html>

@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Loot and item lots · Second Reading</title>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<header class="site"><a class="name" href="../index.html">Second Reading</a>
+<a href="../all.html">All pages</a><a href="../categories.html">Categories</a>
+<a href="../recent.html">Recent changes</a><a href="../wanted.html">Wanted pages</a></header>
+<main>
+<h1>Loot and item lots</h1>
+<p class="meta"><a href="index.html">Demon&#x27;s Souls</a> · revised 2026-12-11</p>
+<p class="lede">Kill souls and item drops use separate once-per-character gates. ItemLotParam weights use luck, world tendency and a single random roll.</p>
+<h2 id="kill-rewards-code">Kill rewards <span class="badge code" title="Follows from reading the program; not yet checked in the running game">in the code</span></h2>
+<p>The death latch leads to the drop routine <code>0x2b2900</code> and the soul routine <code>0x272938</code>. They use separate completion bits and require the local player to be alive. The soul calculation starts with NpcParam <code>getSoul</code> and applies victim effects, game-clear scaling and conditional multipliers. It rounds a positive fractional result up when the remainder exceeds 5e−6. A later award step multiplies by the player&#x27;s active soul-rate effects and truncates. The wallet is clamped to 999,999,999.</p>
+<h2 id="lot-weights-and-choice-code">Lot weights and choice <span class="badge code" title="Follows from reading the program; not yet checked in the running game">in the code</span></h2>
+<p>Each of the eight slots is 0x14 bytes. It stores category, item ID, quantity, base weight, two QWC fields and a luck-control field. A zero luck-control field enables the luck multiplier. All 1,371 item slots in the census had zero there. The 281 slots with value 1 were empty outcomes.</p>
+<ul><li>The normal luck factor is <code>1 + 0.04 × luck</code>. The stateInfo-66 item-drop effect doubles the luck contribution.</li><li>The <a href="../des/world-tendency.html" title="The offline QWC system keeps a character pair and one world pair per area. Changes are clamped to ±200 and the effective world value feeds rewards and events.">World tendency</a> term activates at the slot&#x27;s signed threshold. Its magnitude uses <code>min(abs(WT) / abs(threshold), 4)</code> times the slot&#x27;s QWC weight.</li><li>Eligible weights are normalized to a 1,000-point scale. The picker draws one MT19937 word and walks the slots in order, adding chance plus one for each positive chance. It accepts the first cumulative value at least as large as the roll.</li></ul>
+<p><code>itemlot_census.py</code> reproduces the weights and choice. Each rule matched the lifted function on 5,000 cases. The lab also traced drops, treasure bodies and inventory pickup in <code>rl1_souls</code>.</p>
+<section class="foot">
+<h2>Sources</h2>
+<ul><li><code>decomp/ps3_lab/titles/demons_souls/docs/souls_items.md</code></li><li><code>decomp/ps3_lab/titles/demons_souls/docs/world_tendency.md</code></li></ul>
+<p>Categories: <a href="../category/systems.html">Systems</a>, <a href="../category/items.html">Items</a></p>
+<h2>Links here</h2>
+<ul class="list cols"><li><a href="../des/bloodstains.html">Bloodstains</a></li><li><a href="../des/world-tendency.html">World tendency</a></li></ul>
+</section>
+</main>
+<footer>Built 2026-12-11 00:59.</footer>
+</body>
+</html>

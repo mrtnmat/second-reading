@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Phalanx · Second Reading</title>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<header class="site"><a class="name" href="../index.html">Second Reading</a>
+<a href="../all.html">All pages</a><a href="../categories.html">Categories</a>
+<a href="../recent.html">Recent changes</a><a href="../wanted.html">Wanted pages</a></header>
+<main>
+<h1>Phalanx</h1>
+<p class="meta"><a href="index.html">Demon&#x27;s Souls</a> · revised 2026-12-11</p>
+<p class="lede">The core and its 38 Jr units are independent characters. A map-level object tracks the formation and the event script drives each Jr through eight states.</p>
+<h2 id="core-and-formation-code">Core and formation <span class="badge code" title="Follows from reading the program; not yet checked in the running game">in the code</span></h2>
+<p>The core is entity 800 (NpcParam 500100, 1,150 HP). The boss gauge reads that character. Jr units 860–897 use NpcParam 500000 (81 HP) and have their own character state.</p>
+<p>The 0x110-byte Phalanx object lives at event manager +0x50. It keeps a 0xd0-byte record per Jr and 38 attachment slots corresponding to the core&#x27;s dummy polygons 1–38. The map script&#x27;s <code>Check_PhalanxJr</code> selects each record by event ID and advances its state. The native update handles timers, formation and physics, then publishes the attached count for AI.</p>
+<p>A returning Jr seeks the closest free slot from a set of 14 and reserves it before it moves. The script limits returns in progress, lets a Jr loose when its HP ratio reaches 0.3, and applies effects 5020 and 5021 to the core at attachment thresholds of 15 and 25.</p>
+<h2 id="hit-on-a-jr-measured">Hit on a Jr <span class="badge measured" title="Predicted from the code, then checked in the running game">measured</span></h2>
+<p>Run <code>ak_phalanx_b</code> observed damage to a Jr while the core&#x27;s HP stayed fixed. The attack and the boss gauge belong to different characters. The per-frame update and collision rules are specific to <a href="../des/boletarian-palace-1-1.html" title="Map m02_00 contains the first Boletarian Palace stage, the Dregling Merchant and Phalanx. Its models account for 2,462 mesh instances.">Boletarian Palace 1-1</a>.</p>
+<section class="foot">
+<h2>Sources</h2>
+<ul><li><code>decomp/ps3_lab/titles/demons_souls/docs/phalanx.md</code></li></ul>
+<p>Categories: <a href="../category/bosses.html">Bosses</a>, <a href="../category/combat.html">Combat</a></p>
+<h2>Links here</h2>
+<ul class="list cols"><li><a href="../des/boletarian-palace-1-1.html">Boletarian Palace 1-1</a></li></ul>
+</section>
+</main>
+<footer>Built 2026-12-11 00:59.</footer>
+</body>
+</html>

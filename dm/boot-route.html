@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Boot route · Second Reading</title>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<header class="site"><a class="name" href="../index.html">Second Reading</a>
+<a href="../all.html">All pages</a><a href="../categories.html">Categories</a>
+<a href="../recent.html">Recent changes</a><a href="../wanted.html">Wanted pages</a></header>
+<main>
+<h1>Boot route</h1>
+<p class="meta"><a href="index.html">Dave Mirra Freestyle BMX</a> · revised 2026-11-26</p>
+<p class="lede">The scripted pad route from power-on to riding in Vail Trails (Freeride), frame by frame, with the two overlay switches it passes and the determinism and speed checks of the emulator replays.</p>
+<p>Tool: <code>tools/boot.py --out data/runs/boot.json</code> (~1.5 min; exits 1 if a check fails). <a href="../general/mednafen.html" title="An accurate open-source emulator of several consoles, including the PlayStation.">Mednafen</a> agent frontend, shared <code>MednafenSession</code>, USA BIOS <code>SCPH5501.BIN</code>, no memory card, pad on port 1. <code>--release remix</code> does the same for the <a href="../dm/maximum-remix.html" title="Maximum Remix (SLUS_013.47, built April 2001) read as a delta on the original: new parks and riders, edited props, a rider record grown by 0x2c bytes, a new trick (wall ride) with two rider modes, renumbered tables, changed sound banks and a different unlock code.">Maximum Remix</a> into Hometown – Carnival (~1 min).</p>
+<h2 id="the-route-measured">The route <span class="badge measured" title="Predicted from the code, then checked in the running game">measured</span></h2>
+<p>Frames from power-on, held masks only, no RAM writes:</p>
+<div class="table"><table><thead><tr><th>Frames</th><th>Input</th><th>Screen</th></tr></thead><tbody><tr><td>0–~1100</td><td>—</td><td>BIOS (interlaced 640×480), then the intro movie</td></tr><tr><td>1500</td><td>START ×4 frames</td><td>skips the movie</td></tr><tr><td>1804–2412</td><td>START every 304 frames</td><td>Z-Axis logo, title &quot;LOADING&quot;</td></tr><tr><td>3016</td><td>—</td><td><strong>main menu</strong> (512×480): Cool Stuff, Options, ProQuest (highlighted), Session, Freeride</td></tr><tr><td>3016–3084</td><td>DOWN, DOWN</td><td>Freeride</td></tr><tr><td>3084–3768</td><td>CROSS ×5</td><td>rider (Dave Mirra), bike, style 1, level screen; the fifth press falls in the level screen&#x27;s load and is ignored</td></tr><tr><td>6074</td><td>CROSS</td><td>Greenville – Vail Trails accepted; the level loads</td></tr><tr><td>8078</td><td>—</td><td>level intro text (&quot;continue / exit&quot;)</td></tr><tr><td>8078</td><td>CROSS</td><td>continue</td></tr><tr><td>8382</td><td>—</td><td><strong>riding</strong>: &quot;tap … to begin&quot; — the <strong>riding mark</strong> used by later tools</td></tr><tr><td>8382–8682</td><td>UP</td><td>the rider moves (next to a &quot;DANGER&quot; crate)</td></tr><tr><td>8982</td><td>—</td><td>end</td></tr></tbody></table></div>
+<p>A press while a screen loads is dropped, so the waits are part of the route. No overlay switch happens before frame 2485, so the intro movie plays before the front end is loaded; which code plays it (<code>PLAYMOV.EXE</code> or the main EXE) was not traced.</p>
+<h2 id="overlay-switches-on-the-route-measured">Overlay switches on the route <span class="badge measured" title="Predicted from the code, then checked in the running game">measured</span></h2>
+<p><code>OverlaySwitch</code> (<code>8001c860</code>) stopped at its entry (<code>a0</code> = mode) and at its return:</p>
+<div class="table"><table><thead><tr><th>Mode</th><th>Called</th><th>Returned</th><th>RAM at return</th></tr></thead><tbody><tr><td>0</td><td>2485</td><td>2520</td><td><code>FRTEXT.BIN</code> at <code>800bbb6c</code> (96,476 bytes), <code>FRSDATA.BIN</code> at <code>80089040</code> (800): 0 bytes differ</td></tr><tr><td>1</td><td>6120</td><td>6194</td><td><code>AITEXT.BIN</code> at <code>800bbb6c</code> (207,708 bytes), <code>AISDATA.BIN</code> at <code>80089040</code> (3,796): 0 bytes differ</td></tr></tbody></table></div>
+<p>Each file sits in RAM unrelocated. Mode 0 comes at the title and mode 1 when the level is accepted: the front end is unloaded while riding (<a href="../dm/program-and-overlays.html" title="How the game&#x27;s code is laid out: a boot EXE with the engine and the PsyQ SDK, and two code overlays loaded at one base, FRTEXT for the front end and AITEXT for riding; with the SDK versions found, the asset entry points and how much of the code is read.">Program and overlays</a>). Returning to the menus was not tried.</p>
+<h2 id="determinism-and-speed-measured">Determinism and speed <span class="badge measured" title="Predicted from the code, then checked in the running game">measured</span></h2>
+<ul><li>Marks (RAM, VRAM and SPU SHA-256) at menu 3016, level intro 8078, riding 8382 and end 8982 are identical in the recorder and in three replays (one alone, two in parallel), and across three separate recordings.</li><li>Input reaches the game: 600 frames without input from the riding state end with another RAM hash than the UP segment.</li><li>Speed (Ryzen 5 5600, idle host, 8,982 frames): replays alone and in parallel 408, 395, 395 frames/s (~6.6× real time); the recorder, which keeps a PC condition armed, 27.5 s after the agent build gained a hook gate (51.1 s before). On a busy host the same check measured 190 and 85 frames/s with the same hashes.</li></ul>
+<p>The recorder&#x27;s states <code>menu.mcs</code> and <code>riding.mcs</code> are the starting point of the <a href="../dm/rider-record.html" title="The 0x880-byte record the game keeps per rider at 8008acfc: pad words, the state stack, mode, frames, position and velocity, wheels, trick and score fields, with the offsets the riding code reads and writes.">Rider record</a> work.</p>
+<h2 id="other-routes">Other routes</h2>
+<ul><li><strong>Every park:</strong> <code>parks.py</code> enters the game&#x27;s own unlock code at Freeride&#x27;s level screen and starts each park (<a href="../dm/parks-and-unlock-code.html" title="The 12 parks in level-screen order, how the game locks them per rider, and the front end&#x27;s six pad codes; up, up, down, down, left, right, left, circle on the level screen opens every park with no save.">Parks and unlock code</a>).</li><li><strong>ProQuest:</strong> <code>proquest_run.py</code> takes the route into ProQuest on Vail Trails (<a href="../dm/proquest.html" title="ProQuest, the career mode: 120-second runs, a goal table of 6 levels × 3 tiers × 4 challenges (113 goals), the goal states and kinds, the record categories, the career record in the rider&#x27;s save block, and two oddities (record goals ignore their box; a finished tier waits for the next level start).">ProQuest</a>).</li><li><strong>Riding tapes:</strong> <code>ride_trace.py</code> plays twelve pad tapes from the riding mark (<a href="../dm/ride-traces.html" title="How the riding was checked bit for bit: pad tapes played from the riding mark with the emulator stopped around every controller and rider update, snapshots of the rider record, actors and motion blocks, and a C port that must reproduce every word.">Ride traces</a>).</li></ul>
+<section class="foot">
+<h2>Sources</h2>
+<ul><li><code>decomp/psx_lab/titles/dave_mirra/docs/03_runtime.md</code></li><li><code>decomp/psx_lab/titles/dave_mirra/README.md</code></li></ul>
+<p>Categories: <a href="../category/method.html">Method</a>, <a href="../category/program.html">Program</a></p>
+<h2>Links here</h2>
+<ul class="list cols"><li><a href="../dm/parks-and-unlock-code.html">Parks and unlock code</a></li><li><a href="../dm/program-and-overlays.html">Program and overlays</a></li><li><a href="../dm/ride-traces.html">Ride traces</a></li><li><a href="../dm/zal-archives.html">ZAL archives</a></li></ul>
+</section>
+</main>
+<footer>Built 2026-12-11 00:59.</footer>
+</body>
+</html>

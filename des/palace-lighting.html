@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Palace lighting · Second Reading</title>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<header class="site"><a class="name" href="../index.html">Second Reading</a>
+<a href="../all.html">All pages</a><a href="../categories.html">Categories</a>
+<a href="../recent.html">Recent changes</a><a href="../wanted.html">Wanted pages</a></header>
+<main>
+<h1>Palace lighting</h1>
+<p class="meta"><a href="index.html">Demon&#x27;s Souls</a> · revised 2026-12-11</p>
+<p class="lede">A named-draw comparison distinguishes lightmapped pieces, objects and characters. Gameplay captures resolve the starting exposure and correct the earlier fog attribution.</p>
+<h2 id="light-and-fog-code-measured">Light and fog <span class="badge code" title="Follows from reading the program; not yet checked in the running game">in the code</span> <span class="badge measured" title="Predicted from the code, then checked in the running game">measured</span></h2>
+<p>In the <a href="../des/boletarian-palace-1-1.html" title="Map m02_00 contains the first Boletarian Palace stage, the Dregling Merchant and Phalanx. Its models account for 2,462 mesh instances.">Boletarian Palace 1-1</a> comparison, map pieces use LightBank row 0 and object and character draws use row 5. On the barricade samples, the earlier des_reignited build used row 0 and supplied about 3.3 times the environment light before exposure. Point lights can affect objects and characters. The light-group mask of the map-piece draw entity excludes them.</p>
+<p>The fog shader uses RGB scaled by <code>colA / 100</code>, and the maximum blend uses <code>degRotW / 100</code>. For the compared row this yields fog RGB (0.039, 0.051, 0.047) and maximum blend 0.5. MSB parts have individual fog row bytes. In the gameplay capture, most matched object draws used range 250. The earlier fly-over trace began with a range-70 stretch that included a barricade, so that frame gave a misleading impression of how objects were assigned. Whether draw order and change-only uploads fully explain the remaining mismatches is open. <span class="badge reading" title="Our interpretation of why: reasoned, not proven">our reading</span></p>
+<h2 id="exposure-at-the-start-measured">Exposure at the start <span class="badge measured" title="Predicted from the code, then checked in the running game">measured</span></h2>
+<p>Run <code>ao_palace</code> measured luminance 0.0561, below the floor of 0.1. The shader receives an adapted value of about 1.78213 and divides by two, giving exposure <strong>0.8911</strong>. The earlier fly-over exposure was 0.59–0.80. These are scene-specific measurements. See <a href="../des/nexus-lighting.html" title="The captured hub view uses LightBank row 0 for the scenery and row 63 for the player. Its adapted exposure is close to 1.0 in that view.">Nexus lighting</a> for an unclamped hub example.</p>
+<section class="foot">
+<h2>Sources</h2>
+<ul><li><code>decomp/ps3_lab/titles/demons_souls/docs/palace_light_compare.md</code></li><li><code>decomp/ps3_lab/titles/demons_souls/docs/scene_light.md</code></li><li><code>decomp/ps3_lab/titles/demons_souls/docs/post_pass.md</code></li><li><code>decomp/ps3_lab/titles/demons_souls/docs/shadows.md</code></li></ul>
+<p>Categories: <a href="../category/graphics.html">Graphics</a>, <a href="../category/areas.html">Areas</a></p>
+<h2>Links here</h2>
+<ul class="list cols"><li><a href="../des/boletarian-palace-1-1.html">Boletarian Palace 1-1</a></li><li><a href="../des/nexus-lighting.html">Nexus lighting</a></li></ul>
+</section>
+</main>
+<footer>Built 2026-12-11 00:59.</footer>
+</body>
+</html>

@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Draw order · Second Reading</title>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<header class="site"><a class="name" href="../index.html">Second Reading</a>
+<a href="../all.html">All pages</a><a href="../categories.html">Categories</a>
+<a href="../recent.html">Recent changes</a><a href="../wanted.html">Wanted pages</a></header>
+<main>
+<h1>Draw order</h1>
+<p class="meta"><a href="index.html">Dave Mirra Freestyle BMX</a> · revised 2026-11-26</p>
+<p class="lede">No depth buffer: everything goes into one 0x600-slot order table; level faces sort by their deepest corner + 50 (walls + 40), models by their mean depth, shadows by mean depth + 6, so an actor triangle overdraws a level face whenever the face&#x27;s far corner is deeper.</p>
+<p>Tool: <code>order_ram.py [--park MAP...]</code> (~25 s at the mark, ~40 s for five parks).</p>
+<h2 id="the-table-code">The table <span class="badge code" title="Follows from reading the program; not yet checked in the running game">in the code</span></h2>
+<p>One order table (base pointer <code>80088f74</code>, 0x600 slots, <code>ClearOTagR</code>, so the highest slot is drawn first; the <a href="../dm/sky.html" title="The park&#x27;s sky: a gradient from BGEN colours down to a horizon that follows the camera&#x27;s pitch, and a row of panorama tiles from the PANO chunk scrolled by the camera&#x27;s yaw, drawn behind everything in order-table slot 0x5ff.">Sky</a> at 0x5ff). Inside a slot the last primitive added is drawn first. A key z becomes a slot by one rule in every draw:</p>
+<div class="table"><table><thead><tr><th>Key</th><th>Slot</th></tr></thead><tbody><tr><td>z &lt; 0xc00</td><td>z &gt;&gt; 2</td></tr><tr><td>z &lt; 0x3be0</td><td>(z &gt;&gt; 4) + 0x240</td></tr><tr><td>else</td><td>0x5fe</td></tr></tbody></table></div>
+<p>Fine near the camera, 16 units a slot from 3,072 on, everything from 15,328 on in one slot.</p>
+<h2 id="keys-code-measured">Keys <span class="badge code" title="Follows from reading the program; not yet checked in the running game">in the code</span> <span class="badge measured" title="Predicted from the code, then checked in the running game">measured</span></h2>
+<ul><li><strong>Level faces</strong> (<code>80040570</code> textured quads, <code>8003fbf8</code>, <code>80040078</code>, <code>80040c1c</code>; picked by face flags 1 and 2): key = the face&#x27;s deepest vertex SZ + 50, or + 40 when the face has flag 0x80. A face sorts by its farthest corner, not its middle.</li><li><strong>Flag 0x80</strong> is set by the loader (<code>8002a380</code>) on every face whose plane y is under 0x1999 (0.1) either way: walls and near-vertical faces. So at equal depth a wall goes over a floor. No file face has the flag. A LOD 1–2 face record has no plane (it starts 0x14 bytes later), so the loader reads the 4 bytes before it there (not traced further).</li><li><strong>Near faces:</strong> a face with deepest SZ &lt; 0x8c6 and nearest SZ &lt; 0x600 and flag 8 clear (16,562 of the original&#x27;s faces carry 8) is queued on a near list (scratch <code>1f800014</code>, 0x30-byte records with the slot) for a subdivided draw (not decoded). An opaque one is also drawn normally, 0x80 slots further back; a semi-transparent one only through the list.</li><li><strong>Models</strong> (props, rider, bike: <code>800488bc</code> and siblings): key = <code>avsz3</code> × 4 + the actor&#x27;s +0x112 (0 unless actor flag 0x20). With ZSF3 = 0x155 (<code>InitGeom</code>, the only setting) that is the triangle&#x27;s mean SZ (× 1023/1024), no bias. An actor with flag 0x20 sorts its faces into its own table (<code>8003da60</code>, <code>8003daa4</code>), linked into the main one at a single slot (<code>80047df4</code>); which actors use it is not traced.</li><li><strong>Shadows:</strong> <code>avsz4</code> × 4 + 6 (<a href="../dm/rider-lighting-and-shadow.html" title="The rider and bike are lit per vertex by GTE NCCT with the map&#x27;s three lights and a back colour from a ground sample; the rider casts a shadow of 14 subtractive blobs between body points dropped to the ground.">Rider lighting and shadow</a>).</li></ul>
+<p><strong>Consequence:</strong> an actor triangle is drawn over a level face whenever the face&#x27;s farthest corner + 50 (40) is deeper than the triangle&#x27;s mean depth, wherever the two are on screen. A wheel dipping under a large floor face stays visible, and a rider behind a big near face whose far corner is deep is drawn over it.</p>
+<h2 id="check-measured">Check <span class="badge measured" title="Predicted from the code, then checked in the running game">measured</span></h2>
+<p><code>order_ram.py</code> follows one level draw, reads each drawn face&#x27;s RAM record and the transformed vertices, then walks the order table at the draw&#x27;s return and finds every packet the draw added. At the GRNVDIRT riding mark and the starts of WOODSTRT, ACCLVERT, GRNVSTRT, PROTVERT and ACCLSTRT: 1,607 packets, every one in the slot the rule gives for its face (325 with flag 0x80, 152 near ones 0x80 further back); the wall rule fits all 3,613 LOD 0 face records read (1,291 with 0x80). The model and shadow keys are from code only; the near list&#x27;s own draw is not traced.</p>
+<section class="foot">
+<h2>Sources</h2>
+<ul><li><code>decomp/psx_lab/titles/dave_mirra/docs/06_levels.md</code></li><li><code>decomp/psx_lab/titles/dave_mirra/docs/08_lighting_shadow.md</code></li></ul>
+<p>Categories: <a href="../category/rendering.html">Rendering</a>, <a href="../category/levels.html">Levels</a></p>
+<h2>Links here</h2>
+<ul class="list cols"><li><a href="../dm/level-geometry.html">Level geometry</a></li><li><a href="../dm/particles-and-effects.html">Particles and effects</a></li><li><a href="../dm/rider-lighting-and-shadow.html">Rider lighting and shadow</a></li><li><a href="../dm/sky.html">Sky</a></li></ul>
+</section>
+</main>
+<footer>Built 2026-12-11 00:59.</footer>
+</body>
+</html>

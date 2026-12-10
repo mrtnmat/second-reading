@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Knockable objects · Second Reading</title>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<header class="site"><a class="name" href="../index.html">Second Reading</a>
+<a href="../all.html">All pages</a><a href="../categories.html">Categories</a>
+<a href="../recent.html">Recent changes</a><a href="../wanted.html">Wanted pages</a></header>
+<main>
+<h1>Knockable objects</h1>
+<p class="meta"><a href="index.html">Dave Mirra Freestyle BMX</a> · revised 2026-11-26</p>
+<p class="lede">What a rider&#x27;s touch does to a knockable object (codes 11 and 12): the object takes the rider&#x27;s level velocity × 1.25 and a spin, glides without gravity while both decay, and is put away when its timer runs out; traced in Greenville Vert.</p>
+<p>Read from the decompile of <code>800db060</code>, <code>800dae98</code>, <code>800db294</code>, the object manager <code>800da390</code> and <code>800dbab0</code>/<code>800dbaf0</code>; the decay&#x27;s arithmetic from the instructions (<code>800da514</code>–<code>800da550</code>, which the decompile drops). Tool: <code>knock_ram.py --park GRNVVERT --tape 31:left,110:up,200: --trace --cap 180</code> (~1 min). Knockable objects stand in GRNVVERT (12), WOODDIRT (4) and the <a href="../dm/maximum-remix.html" title="Maximum Remix (SLUS_013.47, built April 2001) read as a delta on the original: new parks and riders, edited props, a rider record grown by 0x2c bytes, a new trick (wall ride) with two rider modes, renumbered tables, changed sound banks and a different unlock code.">Maximum Remix</a>&#x27;s other parks; none in Greenville Dirt (<a href="../dm/props-and-objects.html" title="Props (ramps, boxes, logs, fences, the train) as collision shapes built from PROD definitions and PROP instances, their models in the MO* chunks, hidden and semi-transparent props, and the level&#x27;s object table that turns some props into game objects.">Props and objects</a>).</p>
+<h2 id="the-object-record-code">The object record <span class="badge code" title="Follows from reading the program; not yet checked in the running game">in the code</span></h2>
+<p>16 at <code>8008cdec</code>, 0x6c each: +0 state, +1 flags, +2 its table row, +3 the rider that knocked it, +4 a timer, +8 the prop, +0xc position, +0x18 velocity (16.16), +0x24 a 3 × 3 matrix (+0x30 its second row), +0x54/+0x56/+0x58 spin rates (s16, 0x10000 a turn), +0x60 a toggle.</p>
+<h2 id="touch-knock-launch-code-measured">Touch, knock, launch <span class="badge code" title="Follows from reading the program; not yet checked in the running game">in the code</span> <span class="badge measured" title="Predicted from the code, then checked in the running game">measured</span></h2>
+<ul><li><strong>Touch</strong> (<code>800db060</code>): with no goal claiming the object (<code>800d4d44</code> returns 0) and table byte 2 = 0, codes 11 and 12 call the knock and return 0 (the rider passes through); every other object returns 1 (solid).</li><li><strong>Knock</strong> (<code>800dae98(rider, object)</code>): only in state 1 (standing). Calls the launch, then state 3 and +3 = the rider. Its paths for byte 2 = 3, 4, 5 are reached from the object manager&#x27;s chain (codes 13–20 knock linked objects), not from a touch.</li><li><strong>Launch</strong> (<code>800db294</code>, codes 11 and 12): velocity = the rider&#x27;s velocity (record +0x42c) less its part along the object&#x27;s +0x30 row, <code>v − r × (v · r)</code>, times 1.25 {reading: the row is the object&#x27;s up, so the object keeps the rider&#x27;s level speed}. Code 11: spin +0x56 = 0x5b0 (8° a frame), timer 60. Code 12: spins −0x666, 0x444, 0x16c (−9°, 6°, 2°), timer 15. Flags | 1, +0x60 toggled; the prop&#x27;s state 5, then 2; flags &amp; ~2; if the row&#x27;s byte 8 is not −1, sound 0xfa3 at the object (kind 3, volume 0x7f).</li></ul>
+<h2 id="flight-code-measured">Flight <span class="badge code" title="Follows from reading the program; not yet checked in the running game">in the code</span> <span class="badge measured" title="Predicted from the code, then checked in the running game">measured</span></h2>
+<p>The object manager (<code>800da390</code>, state 3, each update): while the timer has not run out (−1 never does), position += velocity and the prop is moved there (<code>8002e478</code>); then for codes 11 and 12 velocity × <code>0xf0a4</code> (0.94) and spin +0x56 −= (fmul(fmul(spin × 360, 0xf5c), 0xb60b60) &gt;&gt; 16), about 6 % (only +0x56 decays; code 12&#x27;s other two spins stay). With any spin set, <code>800dbaf0</code> turns the matrix by the spins and gives the prop its angles. <strong>No gravity:</strong> the object&#x27;s height does not change. If the row&#x27;s byte 9 is not −1, sound 0xfa3 follows the object. When the timer runs out: state 1 again (knockable again); after the first knock the prop gets state 4 (hidden) and 2 (no shape), flags | 2: the object is put away.</p>
+<p>The rider loop beside it acts only for codes 8–9 (crush) and a rider grinding or stalling on the prop (moved with it).</p>
+<h2 id="the-run-measured">The run <span class="badge measured" title="Predicted from the code, then checked in the running game">measured</span></h2>
+<p>GRNVVERT (level 2), rider 0 into object 11 (row <code>0f 00 00 0b 00 00 00 00 00 ff</code>: code 11, byte 8 = 0, byte 9 = −1) at frame 7615. The knock leaves state 3, flags 1, timer 60. The trace holds the object record and the prop&#x27;s head (flags, angles, position) at the knock and at each of the 65 object manager calls until state 1. The port (<code>tests/test_objects.c</code>) equals every recorded byte except the record&#x27;s +8 pointer, which confirms:</p>
+<ul><li>the launch&#x27;s velocity, spin and timer; both decays;</li><li><code>800dbaf0</code>: identity rotated by the three spins, premultiplied by the record&#x27;s matrix and copied back, then the prop&#x27;s angles as atan2 of its entries, with a second branch when √(m0² + m1²) &lt; 0x42 (atan2(−m7, m4), atan2(−m2, a), 0);</li><li>the put-away at timer 0;</li><li>the level start&#x27;s setup <code>800dac34</code> runs <code>800dbaf0</code> on standing objects, so a prop&#x27;s angles in RAM differ from the file&#x27;s by rounding (object 11: 447 in RAM, 455 in the file).</li></ul>
+<p>Not confirmed: code 12 (WOODDIRT, read only); the other object kinds (the train, codes 13–20). In the Remix the same code is renumbered (codes 12 and 13; <code>800df060</code> = <code>800dae98</code> byte for byte), and its new code 2 in <code>800df4cc</code> copies the row&#x27;s byte 4 into byte 3.</p>
+<section class="foot">
+<h2>Sources</h2>
+<ul><li><code>decomp/psx_lab/titles/dave_mirra/docs/08_riding.md</code></li></ul>
+<p>Categories: <a href="../category/riding.html">Riding</a>, <a href="../category/levels.html">Levels</a></p>
+<h2>Links here</h2>
+<ul class="list cols"><li><a href="../dm/maximum-remix.html">Maximum Remix</a></li><li><a href="../dm/parks-and-unlock-code.html">Parks and unlock code</a></li><li><a href="../dm/props-and-objects.html">Props and objects</a></li></ul>
+</section>
+</main>
+<footer>Built 2026-12-11 00:59.</footer>
+</body>
+</html>

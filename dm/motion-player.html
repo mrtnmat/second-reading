@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Motion player · Second Reading</title>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<header class="site"><a class="name" href="../index.html">Second Reading</a>
+<a href="../all.html">All pages</a><a href="../categories.html">Categories</a>
+<a href="../recent.html">Recent changes</a><a href="../wanted.html">Wanted pages</a></header>
+<main>
+<h1>Motion player</h1>
+<p class="meta"><a href="index.html">Dave Mirra Freestyle BMX</a> · revised 2026-11-26</p>
+<p class="lede">The clip player that steps a motion&#x27;s rate records at 30 Hz, the animation block it fills (output pose, clip states, blend), the 4-update blend between clips, and how the bank in MOTION.ZAL is read in place.</p>
+<p>Confirmed through the <a href="../dm/controller.html" title="The rider&#x27;s controller at 800be244, run once per update before the physics: pad copy and gesture buffer, a 4-level state stack with seven states, the ground&#x27;s actions (roll, pedal, brake, crouch, backward), the yaw, and the clip it plays; 1,052 updates bit for bit.">Controller</a> checks <span class="badge measured" title="Predicted from the code, then checked in the running game">measured</span>. Clip format and the pose it builds: <a href="../dm/motions-and-pose.html" title="The motion bank (MOTION.ZAL, 238 clips in the original): clips of rate records in two channels (rider body and bike), played one tick per 30 Hz update, and the part-rotation rules that pose and draw the rider and bike.">Motions and pose</a>.</p>
+<h2 id="the-animation-block-code">The animation block <span class="badge code" title="Follows from reading the program; not yet checked in the running game">in the code</span></h2>
+<p>0xd00 bytes per actor (actor +0x38):</p>
+<div class="table"><table><thead><tr><th>Offset</th><th>Holds</th></tr></thead><tbody><tr><td>+0xd8</td><td>translation</td></tr><tr><td>+0xe4</td><td>second channel part 0</td></tr><tr><td>+0xf0</td><td>root height</td></tr><tr><td>+0xf4</td><td>output pose, 3 × s16 per part</td></tr><tr><td>+0x16c</td><td>current clip state (0x16c bytes)</td></tr><tr><td>+0x2d8</td><td>the blend&#x27;s old state</td></tr><tr><td>+0x71c</td><td>second channel&#x27;s state</td></tr><tr><td>+0x982</td><td>second channel parts 1–9</td></tr><tr><td>+0xccd</td><td>blend countdown</td></tr></tbody></table></div>
+<h2 id="the-clip-player-code-measured">The clip player <span class="badge code" title="Follows from reading the program; not yet checked in the running game">in the code</span> <span class="badge measured" title="Predicted from the code, then checked in the running game">measured</span></h2>
+<p><code>80011f58</code>, per state:</p>
+<ul><li><strong>Restart</strong> (flags 2): reads the clip header (time per tick, end time, the channel table, the 100-byte block) and the opening records (attribute, root x/z as the result, root y, angles: bytes &lt;&lt; 8 or s16).</li><li><strong>Otherwise:</strong> the time grows by rate × <code>80087b18</code> (0x222222). While the next tick&#x27;s time has come: the group of records whose time has come replaces rates (bytes × 128, or s16; mirrored: limbs swapped by <code>8006a95c</code>, y and z negated); every rate is added to its angle; the root&#x27;s y rate accumulates, its x/z rates are the result.</li><li><strong>End:</strong> the end word (0) returns 0 (the controller&#x27;s flags 0x200).</li><li><strong>Result</strong> (<code>800901e4</code>): x, y, z, the root part&#x27;s y angle relative to the facing, the attribute; x and z turned by the facing.</li></ul>
+<p><code>80012fbc</code> copies the state into the output pose, or blends the old into it over 4 updates (<code>8001383c</code>, <code>8001372c</code>). The translation&#x27;s 3:1 step <code>800139c8</code> computes (a + 3b) / 2, not / 4: kept, unreached on the rider&#x27;s path. On the controller&#x27;s path the blend never runs (flags | 0x80).</p>
+<h2 id="the-bank-measured">The bank <span class="badge measured" title="Predicted from the code, then checked in the running game">measured</span></h2>
+<p>MOTION.ZAL&#x27;s first member is loaded whole at <code>800f5930</code> at the riding mark: the clip table <code>800b5c54</code> is the base plus each clip&#x27;s bank offset (238 of 238). The port reads the bank in place with the game&#x27;s addresses, so the blocks compare as they are (<code>motion.py --export</code> writes <code>motion_bank.bin</code>).</p>
+<h2 id="clip-numbers-code">Clip numbers <span class="badge code" title="Follows from reading the program; not yet checked in the running game">in the code</span></h2>
+<div class="table"><table><thead><tr><th>Clip</th><th>Use</th></tr></thead><tbody><tr><td>2, 5</td><td>at rest, rolling</td></tr><tr><td>8</td><td>pedal stroke</td></tr><tr><td>10, 11</td><td>brake</td></tr><tr><td>13, 14</td><td>crouch</td></tr><tr><td>15</td><td>hop (13 → 15 → 5)</td></tr><tr><td>17, 18</td><td>rolling backward, turning round</td></tr><tr><td>19–21</td><td>manuals (21 the exit)</td></tr><tr><td>22</td><td>hard landing</td></tr><tr><td>23, 24</td><td>air</td></tr><tr><td>0x17, 0x18</td><td>trick end, no trick</td></tr><tr><td>0xbb + 3 n</td><td>grind n (+1 loop, +2 exit)</td></tr><tr><td>0xd6 + 3 n</td><td>stall n</td></tr><tr><td>4</td><td>the crash&#x27;s second channel</td></tr></tbody></table></div>
+<section class="foot">
+<h2>Sources</h2>
+<ul><li><code>decomp/psx_lab/titles/dave_mirra/docs/08_riding.md</code></li><li><code>decomp/psx_lab/titles/dave_mirra/docs/07_rider_model.md</code></li></ul>
+<p>Categories: <a href="../category/rider.html">Rider</a>, <a href="../category/riding.html">Riding</a></p>
+<h2>Links here</h2>
+<ul class="list cols"><li><a href="../dm/controller.html">Controller</a></li><li><a href="../dm/motions-and-pose.html">Motions and pose</a></li><li><a href="../dm/rider-record.html">Rider record</a></li></ul>
+</section>
+</main>
+<footer>Built 2026-12-11 00:59.</footer>
+</body>
+</html>

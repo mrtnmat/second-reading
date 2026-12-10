@@ -27,7 +27,7 @@
 <h2 id="reaction-code-code">Reaction code <span class="badge code" title="Follows from reading the program; not yet checked in the running game">in the code</span></h2>
 <p>ChrCtrl::v11 0x2ecf10 picks a code and 0x2f8b58 stores it for the action machine:</p>
 <div class="table"><table><thead><tr><th>Condition, in test order</th><th>Code</th></tr></thead><tbody><tr><td>HP ≤ 0 with flag 0x40000 and …</td><td>9</td></tr><tr><td>revived (rec+0x154)</td><td>7</td></tr><tr><td>HP ≤ 0</td><td>2 (death)</td></tr><tr><td>type rec+0x28 == 0x40 / 0x3f</td><td>5 / 1002</td></tr><tr><td>guard broken, kind 4 or 7 / kind 6 / other</td><td>1004 / 1005 / 1001</td></tr><tr><td>guarded</td><td>3</td></tr><tr><td>TAE 0/41 (ActionCtrl +0x121)</td><td>10</td></tr><tr><td>otherwise</td><td><strong>99999</strong> (an ordinary hit; also the resting value)</td></tr></tbody></table></div>
-<p>Code 1000 and 1003 are the attacker&#x27;s rebound (<a href="../des/guard.html#rebound" title="A hit is guarded when the guard window is open and it comes from the front half; the shield&#x27;s stats then set the stamina cost, a weapon-and-kind threshold decides the guard break, and a strong enough guard makes the attacker rebound.">Guard § Rebound</a>). Correction 2026-11-03: an earlier note read 99999 as &quot;guard&quot;; a guarded hit gets 3.</p>
+<p>Code 1000 and 1003 are the attacker&#x27;s rebound (<a href="../des/guard.html#rebound-code-measured" title="A hit is guarded when the guard window is open and it comes from the front half; the shield&#x27;s stats then set the stamina cost, a weapon-and-kind threshold decides the guard break, and a strong enough guard makes the attacker rebound.">Guard § Rebound</a>). Correction 2026-11-03: an earlier note read 99999 as &quot;guard&quot;; a guarded hit gets 3.</p>
 <p><strong>What 0x2f8b58 stores</strong> (ActionCtrl; the ESD env that reads it):</p>
 <div class="table"><table><thead><tr><th>Field</th><th>Value</th><th>env</th></tr></thead><tbody><tr><td>+0x154</td><td>the code</td><td>202</td></tr><tr><td>+0x158</td><td>direction class 0..3</td><td>222</td></tr><tr><td>+0x15c</td><td>kind = rec+0x18 (AtkParam dmgLevel)</td><td>236</td></tr><tr><td>+0x160</td><td>guard value rec+0xe8</td><td>237 with +0x15c: a table</td></tr><tr><td>+0x420</td><td>hit direction, kind 4 or 7 only</td><td></td></tr></tbody></table></div>
 <p>The request lasts one update <span class="badge measured" title="Predicted from the code, then checked in the running game">measured</span>.</p>
@@ -59,9 +59,9 @@ guard 4: 0 1 1 1 3 1 1 3</code></pre>
 <ul><li><code>decomp/ps3_lab/titles/demons_souls/docs/hit_response.md</code></li></ul>
 <p>Categories: <a href="../category/combat.html">Combat</a>, <a href="../category/characters.html">Characters</a></p>
 <h2>Links here</h2>
-<ul class="list cols"><li><a href="../des/c-port.html">C port</a></li><li><a href="../des/damage-formula.html">Damage formula</a></li><li><a href="../des/footstep-and-impact-sounds.html">Footstep and impact sounds</a></li><li><a href="../des/guard.html">Guard</a></li><li><a href="../des/knockback.html">Knockback</a></li><li><a href="../des/vanguard.html">Vanguard</a></li><li><a href="../des/weapon-attack.html">Weapon attack</a></li></ul>
+<ul class="list cols"><li><a href="../des/action-pipeline.html">Action pipeline</a></li><li><a href="../des/c-port.html">C port</a></li><li><a href="../des/damage-formula.html">Damage formula</a></li><li><a href="../des/ezstate-machines.html">EzState machines</a></li><li><a href="../des/footstep-and-impact-sounds.html">Footstep and impact sounds</a></li><li><a href="../des/guard.html">Guard</a></li><li><a href="../des/havok-in-the-game.html">Havok in the game</a></li><li><a href="../des/knockback.html">Knockback</a></li><li><a href="../des/live-arena.html">Live arena</a></li><li><a href="../des/vanguard.html">Vanguard</a></li><li><a href="../des/weapon-attack.html">Weapon attack</a></li></ul>
 </section>
 </main>
-<footer>Built 2026-11-25 15:53.</footer>
+<footer>Built 2026-12-11 00:59.</footer>
 </body>
 </html>
