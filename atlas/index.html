@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>Vanguard Atlas · Second Reading</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="atlas.css">
+  <script defer src="data.js"></script>
+  <script defer src="atlas.js"></script>
+</head>
+<body>
+  <a class="skip" href="#work">Skip to atlas views</a>
+  <header class="masthead">
+    <a class="wordmark" href="../index.html">SECOND READING</a>
+    <span class="game">DEMON'S SOULS</span>
+    <span class="build">PS3 <strong>BLUS30443</strong> · US v1.00</span>
+  </header>
+  <main>
+    <div class="intro">
+      <div>
+        <p class="eyebrow">TECHNICAL ATLAS / TUTORIAL BOSS</p>
+        <h1>Vanguard</h1>
+      </div>
+      <div class="identity">
+        <a href="#trace/close/vanguard">c1030</a>
+        <a href="#trace/close/arena">m08_01_00_00</a>
+        <a href="#trace/close/npc">NPC 103000</a>
+      </div>
+    </div>
+    <div class="workspace">
+      <aside class="catalog" aria-label="Atlas navigation">
+        <h2>Behavior routes</h2>
+        <div id="routes"></div>
+        <h2><label for="search">Entity index</label></h2>
+        <input id="search" type="search" placeholder="Search name, ID, address…" autocomplete="off">
+        <label class="sr-only" for="kind">Entity type</label>
+        <select id="kind"><option value="">All entity types</option></select>
+        <p id="result-count" class="muted small" aria-live="polite"></p>
+        <div id="results"></div>
+      </aside>
+      <section id="work" class="work" aria-label="Atlas views">
+        <nav id="views" class="tabs" aria-label="Views"></nav>
+        <div id="view" class="view"></div>
+      </section>
+      <aside id="inspector" class="inspector" aria-label="Entity inspector"></aside>
+    </div>
+    <footer><a href="../des/vanguard.html">Vanguard wiki entry</a> <span>·</span> <a href="../des/index.html">Demon’s Souls research</a></footer>
+    <noscript>The atlas needs JavaScript to inspect entities and run the bench.</noscript>
+  </main>
+</body>
+</html>
