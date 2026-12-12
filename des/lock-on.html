@@ -5,39 +5,35 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Lock-on · Second Reading</title>
 <link rel="stylesheet" href="../style.css">
+<script defer src="../reference.js"></script>
 </head>
 <body>
+<a class="skip" href="#main">Skip to content</a>
 <header class="site"><a class="name" href="../index.html">Second Reading</a>
-<a href="../all.html">All pages</a><a href="../categories.html">Categories</a>
-<a href="../recent.html">Recent changes</a><a href="../wanted.html">Wanted pages</a></header>
-<main>
-<h1>Lock-on</h1>
-<p class="meta"><a href="index.html">Demon&#x27;s Souls</a> · revised 2026-12-11</p>
-<p class="lede">R3 requests a lock from the live target-point registry. The manager checks hostility, geometry and visibility, retains eligible targets, and switches by bearing on right-stick input.</p>
-<h2 id="the-state-and-its-writer-code-measured">The state and its writer <span class="badge code" title="Follows from reading the program; not yet checked in the running game">in the code</span> <span class="badge measured" title="Predicted from the code, then checked in the running game">measured</span></h2>
+<nav aria-label="Reference"><a href="../index.html">Games</a>
+<a href="../general/index.html">Terminology</a></nav>
+<form action="../search.html" role="search">
+<label for="query">Search the reference</label>
+<input id="query" name="q" type="search" placeholder="Concept, name, or address" required>
+<button>Search</button>
+</form></header>
+<main id="main">
+<div class="crumb"><a href="index.html">Demon&#x27;s Souls</a> / <a href="index.html#actions">Control, movement and AI</a></div><h1>Lock-on</h1><p class="lede">R3 requests a lock from the live target-point registry. The manager checks hostility, geometry and visibility, retains eligible targets, and switches by bearing on right-stick input.</p><div class="entry"><nav class="outline" aria-label="On this page"><strong>On this page</strong><ul><li class="level-2"><a href="#the-state-and-its-writer-code-measured">The state and its writer</a></li><li class="level-2"><a href="#r3-measured">R3</a></li><li class="level-2"><a href="#what-reads-it">What reads it</a></li><li class="level-2"><a href="#locked-movement-2026-11-24-measured">Locked movement (2026-11-24)</a></li><li class="level-2"><a href="#acquisition-and-retention-code">Acquisition and retention</a></li><li class="level-2"><a href="#right-stick-switching-code">Right-stick switching</a></li><li class="level-2"><a href="#open">Open</a></li></ul></nav><article><h2 id="the-state-and-its-writer-code-measured">The state and its writer <span class="badge code" title="Established by the program; runtime confirmation is identified separately">code</span> <span class="badge measured" title="Predicted from the code, then checked in the running game">measured</span></h2>
 <ul><li><strong>0x2e76e8</strong>(ChrCtrl, v), the setter: if v differs and the locomotion object at ChrCtrl +0x120 exists, its +0x128 = 0; then +0x139 = v.</li><li><strong>0x273dc8</strong>(obj, flag): obj +0x100 = flag; flag set → lock (+0x139 = 0); else free (+0x139 = a global byte, 1 in every recorded update).</li><li>The only caller is <strong>0x384210</strong>, at four sites. It locks only when its candidate search (a tree walk with a distance compare) found a target, copying the target&#x27;s 16 bytes to obj +0x110.</li><li>A write watch (run vlock2) saw no other writer; the value is rewritten every update.</li></ul>
 <h2 id="r3-measured">R3 <span class="badge measured" title="Predicted from the code, then checked in the running game">measured</span></h2>
 <p>The pad block&#x27;s halfword +0x11e shows R3 as 0x0011 for two updates; +0x139 changes two updates after the press, and only with a target:</p>
 <div class="table"><table><thead><tr><th>Run</th><th>R3 press</th><th>+0x139</th></tr></thead><tbody><tr><td>vgbrk3</td><td>u1658</td><td>1 → 0 at u1660</td></tr><tr><td>vlock1</td><td>u1141, u1183, u1226</td><td>stays 1: no target in view</td></tr><tr><td>vlock2</td><td>u1264</td><td>stays 1</td></tr><tr><td>vlock2</td><td>u1310</td><td>1 → 0 at u1312</td></tr><tr><td>vlock2</td><td>u1357</td><td>0 → 1 at u1359 (a toggle)</td></tr></tbody></table></div>
 <h2 id="what-reads-it">What reads it</h2>
-<p>The pad manipulator (0x3103f8, 0x30e750: free stick path 0x30f7a0, locked 0x30f3c0), the ChrCtrl update 0x2ee110, and the <a href="../des/turn-controller.html" title="When the stick turns the player, the body&#x27;s facing snaps at once but the hips (bone Lower_Root) lag behind: a stored yaw chases the facing at most 720° a second and the hip bone takes the difference, unwinding over a few updates.">Turn controller</a> (0x31d4c0 picks 0x31c0f0 free, <strong>0x31cab8 locked</strong>) and its cancel.</p>
+<p>The pad manipulator (0x3103f8, 0x30e750: free stick path 0x30f7a0, locked 0x30f3c0), the ChrCtrl update <a href="../des/symbols/0x2ee110.html">0x2ee110</a>, and the <a href="../des/turn-controller.html" title="When the stick turns the player, the body&#x27;s facing snaps at once but the hips (bone Lower_Root) lag behind: a stored yaw chases the facing at most 720° a second and the hip bone takes the difference, unwinding over a few updates.">Turn controller</a> (0x31d4c0 picks 0x31c0f0 free, <strong>0x31cab8 locked</strong>) and its cancel.</p>
 <h2 id="locked-movement-2026-11-24-measured">Locked movement (2026-11-24) <span class="badge measured" title="Predicted from the code, then checked in the running game">measured</span></h2>
 <ul><li><strong>Stick.</strong> The locked branch calls 0x30f3c0, which writes the camera-rotated stick to manipulator +0x10 and +0x60, with no reversal step. <code>stick_dir.py --locked</code> matches all four lanes of both fields: 47 / 47 (vlock2), 720 / 720 (velig2p), 734 / 734 (vdmg2p, vdmg3p), 823 / 823 (vgbrk3).</li><li><strong>Facing.</strong> 0x30f3c0 reads the target position from the camera owner&#x27;s +0x110, subtracts the player&#x27;s position plus a height (body +0x1c4), and gives absolute and relative angles to the turn. With the stick idle the body turns toward the target: vgbrk3 steps 0.151 rad in the first locked update.</li><li><strong>Turn animations.</strong> For a large turn, the locked selector plays 602 or 603 below 150° and 604 or 605 at or above (thresholds π/2 at 0x18d9da0 and 150° at 0x18d9da8), on layers 4 and 0x14 with blend 0; the clip&#x27;s root track then turns the body. The yaw matched within 0.000024 rad of the extracted track. Our C helper matched 1,098 / 1,098 output yaws on the recorded inputs; 1,048 of them follow the direct path, the 50 others are inside the turn plays.</li><li><strong>Gait.</strong> The locomotion&#x27;s sector words read 60, 5, 60, 5 degrees in every capture; all 135 locked gait updates chose sector 0 (forward). The demo models the strafes and backward walk; the original recordings only cover forward.</li></ul>
-<h2 id="acquisition-and-retention-code">Acquisition and retention <span class="badge code" title="Follows from reading the program; not yet checked in the running game">in the code</span></h2>
+<h2 id="acquisition-and-retention-code">Acquisition and retention <span class="badge code" title="Established by the program; runtime confirmation is identified separately">code</span></h2>
 <p>Manager +0x1010 is the current mode, +0x1011 the requested mode, and +0x1058 gates publication to the player. The search walks live hostile target points and maintains per-point selection and visibility history. The target&#x27;s NpcParam supplies <code>lockDist</code>, with default range bonus zero. At that default the outer collection gate is strictly inside <code>lockDist + 15</code> m. The inner tests permit a nearby point or one within 30° at the longer range, measured from the player or the camera with their respective short-range bounds.</p>
 <p>The visibility result is cached on each point and checked with a ray from the camera at 0.5 s intervals. Acquisition and switching require a clear candidate. A current point that still passes geometry takes priority even when the ray reports occlusion. A departing point can be replaced during the same search. If there is no eligible winner, the manager clears lock mode.</p>
-<h2 id="right-stick-switching-code">Right-stick switching <span class="badge code" title="Follows from reading the program; not yet checked in the running game">in the code</span></h2>
+<h2 id="right-stick-switching-code">Right-stick switching <span class="badge code" title="Established by the program; runtime confirmation is identified separately">code</span></h2>
 <p>Processed stick magnitude must exceed 0.95. The horizontal sign chooses the next eligible bearing around the player, with wraparound. Separate eligible points on the same enemy participate. A successful switch starts a 0.5 s repeat timer, and dropping below 0.5 magnitude clears the timer. The new target is published on the following search update. The <a href="../des/chase-camera.html" title="The camera constructs its own pivot and proposed eye, then casts toward the eye to handle walls. Free and locked control share a radial right-stick filter.">Chase camera</a> receives a target vector or a loss notification when camera notifications are enabled.</p>
 <h2 id="open">Open</h2>
-<p>The initializer of the unlock byte at 0x1b3d6f0, and the locked pitch and head angles.</p>
-<section class="foot">
-<h2>Sources</h2>
-<ul><li><code>decomp/ps3_lab/titles/demons_souls/docs/lock_on.md</code></li><li><code>decomp/ps3_lab/titles/demons_souls/docs/lock_target.md</code></li></ul>
-<p>Categories: <a href="../category/player.html">Player</a>, <a href="../category/combat.html">Combat</a></p>
-<h2>Links here</h2>
-<ul class="list cols"><li><a href="../des/chase-camera.html">Chase camera</a></li><li><a href="../des/facing.html">Facing</a></li><li><a href="../des/locomotion.html">Locomotion</a></li></ul>
-</section>
+<p>The initializer of the unlock byte at 0x1b3d6f0, and the locked pitch and head angles.</p><section class="related"><h2>Referenced by</h2><ul class="compact"><li><a href="../des/chase-camera.html">Chase camera</a></li><li><a href="../des/facing.html">Facing</a></li><li><a href="../des/locomotion.html">Locomotion</a></li></ul></section><details class="sources"><summary>Provenance</summary><ul><li><code>decomp/ps3_lab/titles/demons_souls/docs/lock_on.md</code></li><li><code>decomp/ps3_lab/titles/demons_souls/docs/lock_target.md</code></li></ul></details></article></div>
 </main>
-<footer>Built 2026-12-12 08:07.</footer>
 </body>
 </html>

@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Navigation mesh and AI routes · Second Reading</title>
+<link rel="stylesheet" href="../style.css">
+<script defer src="../reference.js"></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site"><a class="name" href="../index.html">Second Reading</a>
+<nav aria-label="Reference"><a href="../index.html">Games</a>
+<a href="../general/index.html">Terminology</a></nav>
+<form action="../search.html" role="search">
+<label for="query">Search the reference</label>
+<input id="query" name="q" type="search" placeholder="Concept, name, or address" required>
+<button>Search</button>
+</form></header>
+<main id="main">
+<div class="crumb"><a href="index.html">Demon&#x27;s Souls</a> / <a href="index.html#world">World and places</a></div><h1>Navigation mesh and AI routes</h1><p class="lede">AI moves through local triangles and a coarse map graph. The mover writes a waypoint that becomes the virtual analog stick&#x27;s target.</p><div class="entry"><nav class="outline" aria-label="On this page"><strong>On this page</strong><ul><li class="level-2"><a href="#file-geometry">File geometry</a></li><li class="level-2"><a href="#movement-queries-lifted">Movement queries</a></li></ul></nav><article><h2 id="file-geometry">File geometry</h2>
+<p>Tutorial NVM files are big-endian with version 1 and a 0x80-byte header. Vertices are three float32s. Each 0x1c-byte triangle stores three vertex indices, three neighboring triangles (−1 at an open edge), and a packed obstacle count and flags word. Boxes form a four-way spatial tree. MCP supplies connected rooms. MCG supplies the coarse graph. The loader opened .mcg, .mcp and .nvmbnd in that order on each tutorial map <span class="badge measured" title="Predicted from the code, then checked in the running game">measured</span>.</p>
+<div class="table"><table><thead><tr><th>Map</th><th>NVM files</th><th>Vertices</th><th>Triangles</th><th>Boxes</th><th>Rooms</th><th>MCG nodes / edges</th></tr></thead><tbody><tr><td>m08_00</td><td>21</td><td>812</td><td>1,042</td><td>1,785</td><td>18</td><td>19 / 24</td></tr><tr><td>m08_01</td><td>28</td><td>789</td><td>902</td><td>2,380</td><td>26</td><td>25 / 29</td></tr></tbody></table></div>
+<p>Both have zero NVM entity records. Loose NVMs and same-name binder entries are byte-identical.</p>
+<h2 id="movement-queries-lifted">Movement queries <span class="badge lifted" title="Compared against the lifted original program using controlled inputs">lifted-code check</span></h2>
+<p>The brain tick <a href="../des/symbols/0x6ae940.html">0x6ae940</a> hands brain +0x3c to 0x6cf368. The mover stores the brain at +0, navigation state at +4 and waypoint at +0x40. Normal movement reads the waypoint into brain +0x2d0 to compute the virtual stick used by the <a href="../des/action-pipeline.html" title="How an enemy&#x27;s choice becomes a swing that hits: the AI only asks for an animation id, the character&#x27;s EzState script plays it, a TAE event keeps a pooled attack object alive, and a pool pass after the character update sweeps its shape through Havok and sends each new target to a resolver picked by double dispatch.">Action pipeline</a>.</p>
+<div class="table"><table><thead><tr><th>Mode</th><th>Dispatch</th><th>Result</th></tr></thead><tbody><tr><td>Direct</td><td>0x6cf040 → 0x70ee00 → 0x70ead8</td><td>Test the candidate against triangle area and project or clamp</td></tr><tr><td>Follow, +0x2d set</td><td>0x6ced50 → 0x70e320, 0x70e378, 0x70ed80 / 0x70ee00</td><td>Check emptiness, advance the active segment, or test a moved goal. Segment update uses a 30 m gate</td></tr><tr><td>Route request</td><td>0x6ccb20 → 0x6ccc98 → 0x711450</td><td>Check path-disable byte, start and end locations and coarse graph before building waypoints</td></tr></tbody></table></div><section class="related"><h2>Connections</h2><dl><dt>Supplies movement requests to</dt><dd><a href="../des/action-pipeline.html">Action pipeline</a></dd></dl></section><details class="sources"><summary>Provenance</summary><ul><li><code>decomp/ps3_lab/titles/demons_souls/docs/tutorial_navmesh.md</code></li></ul></details></article></div>
+</main>
+</body>
+</html>

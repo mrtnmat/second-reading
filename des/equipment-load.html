@@ -5,37 +5,33 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Equipment load · Second Reading</title>
 <link rel="stylesheet" href="../style.css">
+<script defer src="../reference.js"></script>
 </head>
 <body>
+<a class="skip" href="#main">Skip to content</a>
 <header class="site"><a class="name" href="../index.html">Second Reading</a>
-<a href="../all.html">All pages</a><a href="../categories.html">Categories</a>
-<a href="../recent.html">Recent changes</a><a href="../wanted.html">Wanted pages</a></header>
-<main>
-<h1>Equipment load</h1>
-<p class="meta"><a href="index.html">Demon&#x27;s Souls</a> · revised 2026-11-25</p>
-<p class="lede">Maximum equipment load is Endurance + 29 and maximum item load 2 × Vitality + 70; over half the equipment maximum the player moves with the heavy MoveParam row and regenerates stamina at 0.8, over the maximum with no dash at 0.7.</p>
-<p>Read 2026-11-14 from the code <span class="badge code" title="Follows from reading the program; not yet checked in the running game">in the code</span>; one recorded fit.</p>
+<nav aria-label="Reference"><a href="../index.html">Games</a>
+<a href="../general/index.html">Terminology</a></nav>
+<form action="../search.html" role="search">
+<label for="query">Search the reference</label>
+<input id="query" name="q" type="search" placeholder="Concept, name, or address" required>
+<button>Search</button>
+</form></header>
+<main id="main">
+<div class="crumb"><a href="index.html">Demon&#x27;s Souls</a> / <a href="index.html#rules">Rules and interactions</a></div><h1>Equipment load</h1><p class="lede">Maximum equipment load is Endurance + 29 and maximum item load 2 × Vitality + 70; over half the equipment maximum the player moves with the heavy MoveParam row and regenerates stamina at 0.8, over the maximum with no dash at 0.7.</p><div class="entry"><nav class="outline" aria-label="On this page"><strong>On this page</strong><ul><li class="level-2"><a href="#the-maxima">The maxima</a></li><li class="level-2"><a href="#the-current-weights">The current weights</a></li><li class="level-2"><a href="#the-class-and-what-it-changes">The class and what it changes</a></li></ul></nav><article><p>Read 2026-11-14 from the code <span class="badge code" title="Established by the program; runtime confirmation is identified separately">code</span>; one recorded fit.</p>
 <h2 id="the-maxima">The maxima</h2>
 <div class="table"><table><thead><tr><th>Function</th><th>Stat</th><th>Formula</th><th>Result</th></tr></thead><tbody><tr><td>0x22e3a8</td><td>Vitality (+0x3c)</td><td><code>vit × 2.0 + 70.0</code></td><td>maximum item load</td></tr><tr><td>0x22e598</td><td>Endurance (+0x4c)</td><td><code>end × 1.0 + 29.0</code></td><td>maximum equipment load</td></tr></tbody></table></div>
-<p>Each first asks the property <code>GameRule.IsDbgMaxItemWeight</code> / <code>GameRule.IsDbgMaxEquipWeight</code> (through 0xaa8670) and, when it is set, replaces the addend with 100,000,000 for the rest of the run: a debug switch, probably off in the released game <span class="badge reading" title="Our interpretation of why: reasoned, not proven">our reading</span>. Each maximum is then multiplied by a product over the active special effects (0x377348 item, 0x3773c0 equipment: the row&#x27;s float +0xe0 when &gt; 0).</p>
+<p>Each first asks the property <code>GameRule.IsDbgMaxItemWeight</code> / <code>GameRule.IsDbgMaxEquipWeight</code> (through 0xaa8670) and, when it is set, replaces the addend with 100,000,000 for the rest of the run: a debug switch, probably off in the released game <span class="badge reading" title="Reasoned interpretation with limits">interpretation</span>. Each maximum is then multiplied by a product over the active special effects (0x377348 item, 0x3773c0 equipment: the row&#x27;s float +0xe0 when &gt; 0).</p>
 <p>0x2d8388 stores on the game data object: +0x494 = 999999, +0x498 = item maximum × effects, +0x49c = item maximum, +0x4a0 = equipment maximum × effects. The same function copies HP, MP and stamina and their maxima (ChrIns +0x3c4 / +0x3cc / +0x3d4, +0x3c8 / +0x3d0 / +0x3d8) to the game data.</p>
 <h2 id="the-current-weights">The current weights</h2>
 <p>The equipment and inventory object is the game data&#x27;s +0x128: slot words at +0x20 + 4 × slot (an inventory index, negative = empty); inventory entries at [+0xdc], 0x20 bytes each, count at +0xd8: +0 category (0 weapon, 0x10000000 protector, 0x20000000 accessory, 0x40000000 goods), +4 param row id, +8 count, byte +0x14 in use.</p>
-<ul><li>0x8f6cf0(obj, 0) is the equipped weight: slots 0..10 except 4 and 5. Per slot: weapon <code>weight</code> × count, protector <code>weight</code>, accessory <code>weight</code>, goods × count. Read as all four weapons and the armour, without arrows, bolts and rings <span class="badge reading" title="Our interpretation of why: reasoned, not proven">our reading</span>.</li><li>0x8f9530 is the inventory&#x27;s weight: every entry in use, weight × count.</li></ul>
+<ul><li>0x8f6cf0(obj, 0) is the equipped weight: slots 0..10 except 4 and 5. Per slot: weapon <code>weight</code> × count, protector <code>weight</code>, accessory <code>weight</code>, goods × count. Read as all four weapons and the armour, without arrows, bolts and rings <span class="badge reading" title="Reasoned interpretation with limits">interpretation</span>.</li><li>0x8f9530 is the inventory&#x27;s weight: every entry in use, weight × count.</li></ul>
 <h2 id="the-class-and-what-it-changes">The class and what it changes</h2>
 <p>0x224bb8(weight, maximum) → 2 when weight &gt; maximum, 1 when weight &gt; maximum × 0.5, else 0.</p>
 <p>A PlayerIns update (0x2df910) checks it about once a second (timer PlayerIns +0x64c; skipped for character kinds 10 and 11):</p>
 <ol><li>The class, raised to 3 or 4 by a special effect row with byte +0x105 = 1 or 2 when the class is not 2. Passed on as 0 → 0, 1 → 1, 2 → 2, 3 → 4, 4 → 5.</li><li>PlayerCtrl 0x2f5388 stores the value at ChrCtrl +0x194 and refills the locomotion&#x27;s animation id table from that MoveParam row (see <a href="../des/hold-mode.html" title="One int says how the weapons are held (1 one in each hand, 2 the left in both hands, 3 the right in both hands). An animation event sets it; the animation set switches to the weapon&#x27;s both-hand file (a10 for the Broadsword) and the locomotion&#x27;s walk and run ids follow.">Hold mode</a>). MoveParam rows: 0 「プレイヤー標準」 standard (walks 200.., dashes 500.., rolls 700.., backstep 680), 1 「プレイヤー重量」 heavy (300.., 710.., 720.., 690), 2 「プレイヤー重量過多」 overloaded (300.., <strong>no dash</strong>, 730.., 731), 4 and 5 the swamps. Row 3 「プレイヤー瀕死」 (near death) exists; who selects it is not read.</li><li>PlayerIns +0x138, the <a href="../des/stamina.html" title="The player&#x27;s stamina: spent by attacks, rolls and guarded hits, drained 10 points a second while dashing, regenerated at (45 + effects) points a second scaled by the animation&#x27;s percent and the equipment load. Modelled exactly on every recorded run.">Stamina</a> regeneration factor: 1.0 (class 0), 0.8 (class 1), 0.7 (class 2).</li></ol>
 <p><strong>Fit</strong> <span class="badge measured" title="Predicted from the code, then checked in the running game">measured</span>: the debug start, Endurance 50 → maximum 79; worn weight 29.9 (Fluted set) + 2.0 (Broadsword +10) + 3.5 (Kite Shield) = 35.4, not above 39.5, so class 0, MoveParam row 0, factor 1.0, as recorded. No recorded run has class 1 or 2.</p>
-<p>Other users not read: 0x225d18, 0x22b3f0, 0x22b560 take Dexterity as 0 when the equipped weight is above the maximum, then interpolate over the ints 0, 16, 40, 60, 99 at 0x19da1a0.</p>
-<section class="foot">
-<h2>Sources</h2>
-<ul><li><code>decomp/ps3_lab/titles/demons_souls/docs/player_stats.md</code></li><li><code>decomp/ps3_lab/titles/demons_souls/docs/stamina.md</code></li></ul>
-<p>Categories: <a href="../category/player.html">Player</a>, <a href="../category/formulas.html">Formulas</a></p>
-<h2>Links here</h2>
-<ul class="list cols"><li><a href="../des/hold-mode.html">Hold mode</a></li><li><a href="../des/param-tables.html">Param tables</a></li><li><a href="../des/player-stats.html">Player stats</a></li><li><a href="../des/stamina.html">Stamina</a></li></ul>
-</section>
+<p>Other users not read: 0x225d18, 0x22b3f0, 0x22b560 take Dexterity as 0 when the equipped weight is above the maximum, then interpolate over the ints 0, 16, 40, 60, 99 at 0x19da1a0.</p><section class="related"><h2>Referenced by</h2><ul class="compact"><li><a href="../des/player-air.html">Falling and landing</a></li><li><a href="../des/hold-mode.html">Hold mode</a></li><li><a href="../des/param-tables.html">Param tables</a></li><li><a href="../des/player-stats.html">Player stats</a></li><li><a href="../des/stamina.html">Stamina</a></li></ul></section><details class="sources"><summary>Provenance</summary><ul><li><code>decomp/ps3_lab/titles/demons_souls/docs/player_stats.md</code></li><li><code>decomp/ps3_lab/titles/demons_souls/docs/stamina.md</code></li></ul></details></article></div>
 </main>
-<footer>Built 2026-12-12 08:07.</footer>
 </body>
 </html>

@@ -5,34 +5,30 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Sky · Second Reading</title>
 <link rel="stylesheet" href="../style.css">
+<script defer src="../reference.js"></script>
 </head>
 <body>
+<a class="skip" href="#main">Skip to content</a>
 <header class="site"><a class="name" href="../index.html">Second Reading</a>
-<a href="../all.html">All pages</a><a href="../categories.html">Categories</a>
-<a href="../recent.html">Recent changes</a><a href="../wanted.html">Wanted pages</a></header>
-<main>
-<h1>Sky</h1>
-<p class="meta"><a href="index.html">Dave Mirra Freestyle BMX</a> · revised 2026-11-26</p>
-<p class="lede">The park&#x27;s sky: a gradient from BGEN colours down to a horizon that follows the camera&#x27;s pitch, and a row of panorama tiles from the PANO chunk scrolled by the camera&#x27;s yaw, drawn behind everything in order-table slot 0x5ff.</p>
-<p>Tool: <code>pano.py</code> (its docstring holds the full decode; census and <code>--export all</code>, which writes <code>sky.txt</code> + <code>sky.png</code> per map; the first line of <code>sky.txt</code> ends with the map&#x27;s fog word, <a href="../dm/level-lighting-and-fog.html" title="The level is not lit: each vertex keeps its stored colour, depth-cued towards black between a per-map near and far distance, and faces past the cull distance are dropped; the LITE chunk holds the three lights for the actors (rider, bike, props).">Level lighting and fog</a>). Test: <code>test_pano.py</code>.</p>
-<h2 id="pano-code">PANO <span class="badge code" title="Follows from reading the program; not yet checked in the running game">in the code</span></h2>
+<nav aria-label="Reference"><a href="../index.html">Games</a>
+<a href="../general/index.html">Terminology</a></nav>
+<form action="../search.html" role="search">
+<label for="query">Search the reference</label>
+<input id="query" name="q" type="search" placeholder="Concept, name, or address" required>
+<button>Search</button>
+</form></header>
+<main id="main">
+<div class="crumb"><a href="index.html">Dave Mirra Freestyle BMX</a> / <a href="index.html#world">World and places</a></div><h1>Sky</h1><p class="lede">The park&#x27;s sky: a gradient from BGEN colours down to a horizon that follows the camera&#x27;s pitch, and a row of panorama tiles from the PANO chunk scrolled by the camera&#x27;s yaw, drawn behind everything in order-table slot 0x5ff.</p><div class="entry"><nav class="outline" aria-label="On this page"><strong>On this page</strong><ul><li class="level-2"><a href="#pano-code">PANO</a></li><li class="level-2"><a href="#the-draw-code">The draw</a></li><li class="level-2"><a href="#check-measured">Check</a></li></ul></nav><article><p>Tool: <code>pano.py</code> (its docstring holds the full decode; census and <code>--export all</code>, which writes <code>sky.txt</code> + <code>sky.png</code> per map; the first line of <code>sky.txt</code> ends with the map&#x27;s fog word, <a href="../dm/level-lighting-and-fog.html" title="The level is not lit: each vertex keeps its stored colour, depth-cued towards black between a per-map near and far distance, and faces past the cull distance are dropped; the LITE chunk holds the three lights for the actors (rider, bike, props).">Level lighting and fog</a>). Test: <code>test_pano.py</code>.</p>
+<h2 id="pano-code">PANO <span class="badge code" title="Established by the program; runtime confirmation is identified separately">code</span></h2>
 <p><code>zbspLoadPano</code> (<code>8002bdc4</code>) hands the class-1 <a href="../dm/level-geometry.html" title="How a park&#x27;s geometry is stored: map archives of FORM/ZBSP pieces with VERT and FACE chunks and BMP materials, face flags (hidden, two-sided, semi-transparent), the material mapping and the level-of-detail objects; the whole map is resident in RAM while riding.">ZBSP</a> member&#x27;s <code>PANO</code> to <code>8003f250</code>:</p>
 <div class="table"><table><thead><tr><th>Offset</th><th>Field</th><th>Global</th></tr></thead><tbody><tr><td>+0xa</td><td>s16 horizon offset</td><td><code>80088ec8</code></td></tr><tr><td>+0xc</td><td>u16 columns</td><td><code>80088ec0</code></td></tr><tr><td>+0xe</td><td>u16 rows</td><td><code>80088ec4</code></td></tr><tr><td>+0x10</td><td>row scale in hundredths</td><td><code>80088ed0</code></td></tr></tbody></table></div>
 <p>Then 28-byte tile records, row by row: u16 +0 (always 1, unread), u16 +2 material (1-based BMP member, as level faces), u8 u0, v0 at +4 and u1, v1 at +8, four RGB words at +0xc (unread: tiles are drawn 808080).</p>
 <p>The original&#x27;s parks: 11 of 12 have a sky (PROTVERT none); the <a href="../dm/maximum-remix.html" title="Maximum Remix (SLUS_013.47, built April 2001) read as a delta on the original: new parks and riders, edited props, a rider record grown by 0x2c bytes, a new trick (wall ride) with two rider modes, renumbered tables, changed sound banks and a different unlock code.">Maximum Remix</a>&#x27;s maps 19 of 20.</p>
-<h2 id="the-draw-code">The draw <span class="badge code" title="Follows from reading the program; not yet checked in the running game">in the code</span></h2>
+<h2 id="the-draw-code">The draw <span class="badge code" title="Established by the program; runtime confirmation is identified separately">code</span></h2>
 <p>Each riding frame <code>8003f5f4</code> (from <code>psxglDrawScreen</code> while <code>80088420</code> is set) draws on the 512×240 screen, order-table slot 0x5ff (<a href="../dm/draw-order.html" title="No depth buffer: everything goes into one 0x600-slot order table; level faces sort by their deepest corner + 50 (walls + 40), models by their mean depth, shadows by mean depth + 6, so an actor triangle overdraws a level face whenever the face&#x27;s far corner is deeper.">Draw order</a>):</p>
 <ul><li><strong>Horizon:</strong> y = ((((m21 · −0xffff) &gt;&gt; 12) + t1) · H / 0xffff + 120 + 120) &gt;&gt; 1, plus the offset; m21 is the camera&#x27;s forward y (the <a href="../dm/riding-camera.html" title="What is known of the riding camera: its matrix and position at the riding mark (about 300 behind and 125 above the rider, 14.3° down), the projection H = 549 for a 512×480 draw area (47.2° vertical), and the camera update&#x27;s sound call; the follow logic itself is not read.">camera record</a>&#x27;s basis at +0x60..+0x68 &gt;&gt; 4), t1 = 0 (<code>8003ef3c</code> zeroes the GTE translation), H the projection (549). At most 240; nothing is drawn when negative.</li><li><strong>Gradient:</strong> a POLY_G4 from y 0 (colour BGEN +0x4f) down to the horizon (BGEN +0x52), drawn when (clear ≠ top or top ≠ bottom) and the two are not both black. The clear colour is BGEN +0x4c (<code>8003e820</code>: the draw environment&#x27;s background in the 240-line mode, black in the 480-line one).</li><li><strong>Tiles</strong> (<code>8003f358</code>): width w = (div(0x271c, fov) · 0x66) &gt;&gt; 16 with the camera&#x27;s field-of-view angle (65536 a turn); height = mul((w · 0x12c00 / 0x1e000) &lt;&lt; 16, scale / 100) &gt;&gt; 16. From the yaw: at = atan2(m20, m22) · 360 + ((fov · −360 + 0x370000) &gt;&gt; 1), + 0x1680000 when negative; q = at / ((0x10000 / cols) · 360) (16.16); column = q &gt;&gt; 16, x0 = −((q &amp; 0xffff) · w &gt;&gt; 16). Rows go from the last (standing on the horizon) upwards while above −height; columns wrap from x0 to 512. FT4s (mode 0x5204, colour 808080) with (u0, v0) top-left and (u1, v1) bottom-right, so u0 &gt; u1 mirrors a tile (ACCLDIRT&#x27;s second half).</li><li>The Remix&#x27;s draw (<code>80040244</code>) uses the same constants.</li></ul>
 <h2 id="check-measured">Check <span class="badge measured" title="Predicted from the code, then checked in the running game">measured</span></h2>
-<p>The port (<code>kings_projects/dave_mirra</code>, <code>dm_sky</code>) draws it with this arithmetic. Against the Mednafen riding frame the top 40 lines score 0.692 with a plain colour and 0.732 with the sky; moving the offset peaks at the decoded 32 (0.731; 2: 0.611, 62: 0.696); a 2-D shift search over the top 36 lines is best at no shift (0.770; one pixel right 0.758, one line up 0.726).</p>
-<section class="foot">
-<h2>Sources</h2>
-<ul><li><code>decomp/psx_lab/titles/dave_mirra/docs/06_levels.md</code></li></ul>
-<p>Categories: <a href="../category/levels.html">Levels</a>, <a href="../category/rendering.html">Rendering</a></p>
-<h2>Links here</h2>
-<ul class="list cols"><li><a href="../dm/draw-order.html">Draw order</a></li><li><a href="../dm/level-geometry.html">Level geometry</a></li><li><a href="../dm/riding-camera.html">Riding camera</a></li></ul>
-</section>
+<p>The port (<code>kings_projects/dave_mirra</code>, <code>dm_sky</code>) draws it with this arithmetic. Against the Mednafen riding frame the top 40 lines score 0.692 with a plain colour and 0.732 with the sky; moving the offset peaks at the decoded 32 (0.731; 2: 0.611, 62: 0.696); a 2-D shift search over the top 36 lines is best at no shift (0.770; one pixel right 0.758, one line up 0.726).</p><section class="related"><h2>Referenced by</h2><ul class="compact"><li><a href="../dm/draw-order.html">Draw order</a></li><li><a href="../dm/level-geometry.html">Level geometry</a></li><li><a href="../dm/riding-camera.html">Riding camera</a></li></ul></section><details class="sources"><summary>Provenance</summary><ul><li><code>decomp/psx_lab/titles/dave_mirra/docs/06_levels.md</code></li></ul></details></article></div>
 </main>
-<footer>Built 2026-12-12 08:07.</footer>
 </body>
 </html>

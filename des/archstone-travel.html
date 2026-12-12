@@ -5,29 +5,25 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Archstone travel · Second Reading</title>
 <link rel="stylesheet" href="../style.css">
+<script defer src="../reference.js"></script>
 </head>
 <body>
+<a class="skip" href="#main">Skip to content</a>
 <header class="site"><a class="name" href="../index.html">Second Reading</a>
-<a href="../all.html">All pages</a><a href="../categories.html">Categories</a>
-<a href="../recent.html">Recent changes</a><a href="../wanted.html">Wanted pages</a></header>
-<main>
-<h1>Archstone travel</h1>
-<p class="meta"><a href="index.html">Demon&#x27;s Souls</a> · revised 2026-12-11</p>
-<p class="lede">An archstone return tears down the old map task, resolves a player start in the Nexus, then warms the new map before its first frame.</p>
-<h2 id="returning-to-the-nexus-code">Returning to the Nexus <span class="badge code" title="Follows from reading the program; not yet checked in the running game">in the code</span></h2>
+<nav aria-label="Reference"><a href="../index.html">Games</a>
+<a href="../general/index.html">Terminology</a></nav>
+<form action="../search.html" role="search">
+<label for="query">Search the reference</label>
+<input id="query" name="q" type="search" placeholder="Concept, name, or address" required>
+<button>Search</button>
+</form></header>
+<main id="main">
+<div class="crumb"><a href="index.html">Demon&#x27;s Souls</a> / <a href="index.html#world">World and places</a></div><h1>Archstone travel</h1><p class="lede">An archstone return tears down the old map task, resolves a player start in the Nexus, then warms the new map before its first frame.</p><div class="entry"><nav class="outline" aria-label="On this page"><strong>On this page</strong><ul><li class="level-2"><a href="#returning-to-the-nexus-code">Returning to the Nexus</a></li><li class="level-2"><a href="#palace-return-trace-measured">Palace return trace</a></li></ul></nav><article><h2 id="returning-to-the-nexus-code">Returning to the Nexus <span class="badge code" title="Established by the program; runtime confirmation is identified separately">code</span></h2>
 <p>The script queues a target stage and player-start ID. The current task leaves through phase 14 before the stage manager destroys its map object and dispatches the new task. The next task runs initialization phases for area resources, map setup, characters, player placement, loader wait, warm-up, floor placement and InGameStart.</p>
 <h2 id="palace-return-trace-measured">Palace return trace <span class="badge measured" title="Predicted from the code, then checked in the running game">measured</span></h2>
 <p>In <code>au_archstone</code> the returning player was in <a href="../des/boletarian-palace-1-1.html" title="Map m02_00 contains the first Boletarian Palace stage, the Dregling Merchant and Phalanx. Its models account for 2,462 mesh instances.">Boletarian Palace 1-1</a>. The script called <code>RequestFullRecover</code> and <code>WarpNextStage(1, 0, 0, 0, 1006)</code>. The return resolved the requested start ID 1006 in <a href="../des/nexus.html" title="Map m01_00 contains the hub, its service NPCs and the arena below it. The disc census distinguishes 61 map-piece parts from 672 mesh instances.">The Nexus</a>.</p>
 <div class="table"><table><thead><tr><th>Updates after request</th><th>Event</th></tr></thead><tbody><tr><td>16</td><td>Pending request byte cleared</td></tr><tr><td>18</td><td>Old character manager cleared and eight character banks released</td></tr><tr><td>19</td><td>Old task and map object destroyed, new stage dispatched</td></tr><tr><td>31</td><td>New map object and area banks created</td></tr><tr><td>33</td><td>New character manager and player created</td></tr><tr><td>39</td><td>Warm-up began</td></tr><tr><td>117</td><td>InGameStart</td></tr><tr><td>118</td><td>First map frame step</td></tr></tbody></table></div>
-<p>These timings are from one run. The same load function advanced through phases 1–7 in a single call, while the warm-up alone took 77 updates. See <a href="../des/area-music-and-ambience.html" title="Map sounds are placed in regions, while boss and hub music is started by Lua. Resource lifetimes control which sound banks are available.">Area music and ambience</a> for bank lifetimes.</p>
-<section class="foot">
-<h2>Sources</h2>
-<ul><li><code>decomp/ps3_lab/titles/demons_souls/docs/map_change.md</code></li><li><code>decomp/ps3_lab/titles/demons_souls/docs/area_sound.md</code></li></ul>
-<p>Categories: <a href="../category/areas.html">Areas</a>, <a href="../category/systems.html">Systems</a></p>
-<h2>Links here</h2>
-<ul class="list cols"><li><a href="../des/area-music-and-ambience.html">Area music and ambience</a></li><li><a href="../des/boletarian-palace-1-1.html">Boletarian Palace 1-1</a></li><li><a href="../des/nexus.html">The Nexus</a></li></ul>
-</section>
+<p>These timings are from one run. The same load function advanced through phases 1–7 in a single call, while the warm-up alone took 77 updates. See <a href="../des/area-music-and-ambience.html" title="Map sounds are placed in regions, while boss and hub music is started by Lua. Resource lifetimes control which sound banks are available.">Area music and ambience</a> for bank lifetimes.</p><section class="related"><h2>Referenced by</h2><ul class="compact"><li><a href="../des/area-music-and-ambience.html">Area music and ambience</a></li><li><a href="../des/boletarian-palace-1-1.html">Boletarian Palace 1-1</a></li><li><a href="../des/nexus.html">The Nexus</a></li></ul></section><details class="sources"><summary>Provenance</summary><ul><li><code>decomp/ps3_lab/titles/demons_souls/docs/map_change.md</code></li><li><code>decomp/ps3_lab/titles/demons_souls/docs/area_sound.md</code></li></ul></details></article></div>
 </main>
-<footer>Built 2026-12-12 08:07.</footer>
 </body>
 </html>

@@ -5,30 +5,26 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>The Nexus · Second Reading</title>
 <link rel="stylesheet" href="../style.css">
+<script defer src="../reference.js"></script>
 </head>
 <body>
+<a class="skip" href="#main">Skip to content</a>
 <header class="site"><a class="name" href="../index.html">Second Reading</a>
-<a href="../all.html">All pages</a><a href="../categories.html">Categories</a>
-<a href="../recent.html">Recent changes</a><a href="../wanted.html">Wanted pages</a></header>
-<main>
-<h1>The Nexus</h1>
-<p class="meta"><a href="index.html">Demon&#x27;s Souls</a> · revised 2026-12-11</p>
-<p class="lede">Map m01_00 contains the hub, its service NPCs and the arena below it. The disc census distinguishes 61 map-piece parts from 672 mesh instances.</p>
-<h2 id="map-inventory-code">Map inventory <span class="badge code" title="Follows from reading the program; not yet checked in the running game">in the code</span></h2>
+<nav aria-label="Reference"><a href="../index.html">Games</a>
+<a href="../general/index.html">Terminology</a></nav>
+<form action="../search.html" role="search">
+<label for="query">Search the reference</label>
+<input id="query" name="q" type="search" placeholder="Concept, name, or address" required>
+<button>Search</button>
+</form></header>
+<main id="main">
+<div class="crumb"><a href="index.html">Demon&#x27;s Souls</a> / <a href="index.html#world">World and places</a></div><h1>The Nexus</h1><p class="lede">Map m01_00 contains the hub, its service NPCs and the arena below it. The disc census distinguishes 61 map-piece parts from 672 mesh instances.</p><div class="entry"><nav class="outline" aria-label="On this page"><strong>On this page</strong><ul><li class="level-2"><a href="#map-inventory-code">Map inventory</a></li><li class="level-2"><a href="#events-and-services-code">Events and services</a></li></ul></nav><article><h2 id="map-inventory-code">Map inventory <span class="badge code" title="Established by the program; runtime confirmation is identified separately">code</span></h2>
 <div class="table"><table><thead><tr><th>MSB part or event</th><th>Count</th></tr></thead><tbody><tr><td>Map pieces</td><td>61</td></tr><tr><td>Collision / navmesh</td><td>41 / 34</td></tr><tr><td>Objects / dummy objects</td><td>148 / 1</td></tr><tr><td>Characters / dummy characters</td><td>18 / 27</td></tr><tr><td>Player starts</td><td>10</td></tr><tr><td>Regions</td><td>563</td></tr><tr><td>Events</td><td>383</td></tr></tbody></table></div>
 <p>The draw census found 99 models and 672 mesh instances. Of the 278 visual-effect events, 269 place effect 512, the goods-set effect. The map also has 57 light events, 33 message events, seven sound events, seven treasure events and one wind event.</p>
 <p>King Allant (entity 821, NpcParam 400000) is in the arena below the hub at about y = −588. The arena also includes 23 dummy parts of model c4000 and one of c7230. The game behavior of those dummy parts is still open.</p>
-<h2 id="events-and-services-code">Events and services <span class="badge code" title="Follows from reading the program; not yet checked in the running game">in the code</span></h2>
+<h2 id="events-and-services-code">Events and services <span class="badge code" title="Established by the program; runtime confirmation is identified separately">code</span></h2>
 <p>The map Lua has 96 numbered event groups containing 184 functions. With the shared event script, the audit accounted for all 2,588 offline native call sites. The lab confirmed 19 distinct native functions and read another 199. The call inventory records coverage of the native functions. Individual event chains still need their own traces.</p>
-<p>See <a href="../des/nexus-services.html" title="Talk EzState commands open level-up, storage, smith and merchant menus. Shop ranges and the NPCs that use them are recoverable from the map and its scripts.">Nexus services</a> for NPC presence and menus, <a href="../des/nexus-lighting.html" title="The captured hub view uses LightBank row 0 for the scenery and row 63 for the player. Its adapted exposure is close to 1.0 in that view.">Nexus lighting</a> for the draw census and gameplay capture, <a href="../des/area-music-and-ambience.html" title="Map sounds are placed in regions, while boss and hub music is started by Lua. Resource lifetimes control which sound banks are available.">Area music and ambience</a> for sound, and <a href="../des/archstone-travel.html" title="An archstone return tears down the old map task, resolves a player start in the Nexus, then warms the new map before its first frame.">Archstone travel</a> for the measured load sequence from <a href="../des/boletarian-palace-1-1.html" title="Map m02_00 contains the first Boletarian Palace stage, the Dregling Merchant and Phalanx. Its models account for 2,462 mesh instances.">Boletarian Palace 1-1</a>.</p>
-<section class="foot">
-<h2>Sources</h2>
-<ul><li><code>decomp/ps3_lab/titles/demons_souls/docs/nexus_1_1_coverage.md</code></li><li><code>decomp/ps3_lab/titles/demons_souls/docs/nexus_services.md</code></li><li><code>decomp/ps3_lab/titles/demons_souls/docs/map_change.md</code></li></ul>
-<p>Categories: <a href="../category/areas.html">Areas</a>, <a href="../category/maps.html">Maps</a></p>
-<h2>Links here</h2>
-<ul class="list cols"><li><a href="../des/archstone-travel.html">Archstone travel</a></li><li><a href="../des/area-music-and-ambience.html">Area music and ambience</a></li><li><a href="../des/boletarian-palace-1-1.html">Boletarian Palace 1-1</a></li><li><a href="../des/effects-census.html">Effects census</a></li><li><a href="../des/human-character-assembly.html">Human character assembly</a></li><li><a href="../des/nexus-lighting.html">Nexus lighting</a></li></ul>
-</section>
+<p>See <a href="../des/nexus-services.html" title="Talk EzState commands open level-up, storage, smith and merchant menus. Shop ranges and the NPCs that use them are recoverable from the map and its scripts.">Nexus services</a> for NPC presence and menus, <a href="../des/nexus-lighting.html" title="The captured hub view uses LightBank row 0 for the scenery and row 63 for the player. Its adapted exposure is close to 1.0 in that view.">Nexus lighting</a> for the draw census and gameplay capture, <a href="../des/area-music-and-ambience.html" title="Map sounds are placed in regions, while boss and hub music is started by Lua. Resource lifetimes control which sound banks are available.">Area music and ambience</a> for sound, and <a href="../des/archstone-travel.html" title="An archstone return tears down the old map task, resolves a player start in the Nexus, then warms the new map before its first frame.">Archstone travel</a> for the measured load sequence from <a href="../des/boletarian-palace-1-1.html" title="Map m02_00 contains the first Boletarian Palace stage, the Dregling Merchant and Phalanx. Its models account for 2,462 mesh instances.">Boletarian Palace 1-1</a>.</p><section class="related"><h2>Connections</h2><dl><dt>Area services</dt><dd><a href="../des/nexus-services.html">Nexus services</a></dd><dt>Area lighting</dt><dd><a href="../des/nexus-lighting.html">Nexus lighting</a></dd></dl></section><section class="related"><h2>Referenced by</h2><ul class="compact"><li><a href="../des/archstone-travel.html">Archstone travel</a></li><li><a href="../des/area-music-and-ambience.html">Area music and ambience</a></li><li><a href="../des/boletarian-palace-1-1.html">Boletarian Palace 1-1</a></li><li><a href="../des/effects-census.html">Effects census</a></li><li><a href="../des/human-character-assembly.html">Human character assembly</a></li><li><a href="../des/nexus-lighting.html">Nexus lighting</a></li></ul></section><details class="sources"><summary>Provenance</summary><ul><li><code>decomp/ps3_lab/titles/demons_souls/docs/nexus_1_1_coverage.md</code></li><li><code>decomp/ps3_lab/titles/demons_souls/docs/nexus_services.md</code></li><li><code>decomp/ps3_lab/titles/demons_souls/docs/map_change.md</code></li></ul></details></article></div>
 </main>
-<footer>Built 2026-12-12 08:07.</footer>
 </body>
 </html>

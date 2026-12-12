@@ -5,29 +5,25 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>World tendency · Second Reading</title>
 <link rel="stylesheet" href="../style.css">
+<script defer src="../reference.js"></script>
 </head>
 <body>
+<a class="skip" href="#main">Skip to content</a>
 <header class="site"><a class="name" href="../index.html">Second Reading</a>
-<a href="../all.html">All pages</a><a href="../categories.html">Categories</a>
-<a href="../recent.html">Recent changes</a><a href="../wanted.html">Wanted pages</a></header>
-<main>
-<h1>World tendency</h1>
-<p class="meta"><a href="index.html">Demon&#x27;s Souls</a> · revised 2026-12-11</p>
-<p class="lede">The offline QWC system keeps a character pair and one world pair per area. Changes are clamped to ±200 and the effective world value feeds rewards and events.</p>
-<h2 id="values-and-changes-code">Values and changes <span class="badge code" title="Follows from reading the program; not yet checked in the running game">in the code</span></h2>
+<nav aria-label="Reference"><a href="../index.html">Games</a>
+<a href="../general/index.html">Terminology</a></nav>
+<form action="../search.html" role="search">
+<label for="query">Search the reference</label>
+<input id="query" name="q" type="search" placeholder="Concept, name, or address" required>
+<button>Search</button>
+</form></header>
+<main id="main">
+<div class="crumb"><a href="index.html">Demon&#x27;s Souls</a> / <a href="index.html#world">World and places</a></div><h1>World tendency</h1><p class="lede">The offline QWC system keeps a character pair and one world pair per area. Changes are clamped to ±200 and the effective world value feeds rewards and events.</p><div class="entry"><nav class="outline" aria-label="On this page"><strong>On this page</strong><ul><li class="level-2"><a href="#values-and-changes-code">Values and changes</a></li><li class="level-2"><a href="#save-layout-code">Save layout</a></li></ul></nav><article><h2 id="values-and-changes-code">Values and changes <span class="badge code" title="Established by the program; runtime confirmation is identified separately">code</span></h2>
 <p>QWC stores black–white (B–W) and left–right (L–R) values, each clamped to −200 … +200 when changed. The character pair is at QWC +0x08. Areas 1–7 each have an effective pair at +0x10 and a changing pair at +0x48, with an eight-byte stride. The debug QWC menu names both arrays. The effective B–W value is the one read by <a href="../des/loot-and-item-lots.html" title="Kill souls and item drops use separate once-per-character gates. ItemLotParam weights use luck, world tendency and a single random roll.">Loot and item lots</a>.</p>
 <p>The global death script requests QwcChange row 100 after a body-form death. Enemy death calls a separate routine which reads the victim&#x27;s NpcParam and can change world and character values. The character-side update has an additional victim flag test. The disc census found 60 NpcParam rows with a nonzero tendency change.</p>
 <p>Demon&#x27;s Soul trades have shop QWC rows 80000 (Freke), 80010 (Yuria) or 80020 (Urbain). The named change rows lower L–R for Freke or Yuria and raise it for Urbain.</p>
-<h2 id="save-layout-code">Save layout <span class="badge code" title="Follows from reading the program; not yet checked in the running game">in the code</span></h2>
-<p>The character save serializes the character pair and seven area pairs. The area entries keep effective and changing B–W; the load path sets the area&#x27;s L–R fields to zero. The apparent load helper <code>0x920fc8</code> was subsequently identified as a copy from the server-data object. See <a href="../des/saving.html" title="Save requests are polled each frame and written by a job thread. The character record stores stats, equipment, inventory, map-state bits and conditional position data.">Saving</a>.</p>
-<section class="foot">
-<h2>Sources</h2>
-<ul><li><code>decomp/ps3_lab/titles/demons_souls/docs/world_tendency.md</code></li><li><code>decomp/ps3_lab/titles/demons_souls/docs/save.md</code></li><li><code>decomp/ps3_lab/titles/demons_souls/docs/souls_items.md</code></li></ul>
-<p>Categories: <a href="../category/systems.html">Systems</a>, <a href="../category/player.html">Player</a></p>
-<h2>Links here</h2>
-<ul class="list cols"><li><a href="../des/bloodstains.html">Bloodstains</a></li><li><a href="../des/loot-and-item-lots.html">Loot and item lots</a></li></ul>
-</section>
+<h2 id="save-layout-code">Save layout <span class="badge code" title="Established by the program; runtime confirmation is identified separately">code</span></h2>
+<p>The character save serializes the character pair and seven area pairs. The area entries keep effective and changing B–W; the load path sets the area&#x27;s L–R fields to zero. The apparent load helper <code>0x920fc8</code> was subsequently identified as a copy from the server-data object. See <a href="../des/saving.html" title="Save requests are polled each frame and written by a job thread. The character record stores stats, equipment, inventory, map-state bits and conditional position data.">Saving</a>.</p><section class="related"><h2>Referenced by</h2><ul class="compact"><li><a href="../des/bloodstains.html">Bloodstains</a></li><li><a href="../des/loot-and-item-lots.html">Loot and item lots</a></li></ul></section><details class="sources"><summary>Provenance</summary><ul><li><code>decomp/ps3_lab/titles/demons_souls/docs/world_tendency.md</code></li><li><code>decomp/ps3_lab/titles/demons_souls/docs/save.md</code></li><li><code>decomp/ps3_lab/titles/demons_souls/docs/souls_items.md</code></li></ul></details></article></div>
 </main>
-<footer>Built 2026-12-12 08:07.</footer>
 </body>
 </html>

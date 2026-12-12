@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Random number stream · Second Reading</title>
+<link rel="stylesheet" href="../style.css">
+<script defer src="../reference.js"></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site"><a class="name" href="../index.html">Second Reading</a>
+<nav aria-label="Reference"><a href="../index.html">Games</a>
+<a href="../general/index.html">Terminology</a></nav>
+<form action="../search.html" role="search">
+<label for="query">Search the reference</label>
+<input id="query" name="q" type="search" placeholder="Concept, name, or address" required>
+<button>Search</button>
+</form></header>
+<main id="main">
+<div class="crumb"><a href="index.html">King&#x27;s Field</a> / <a href="index.html#runtime">Program and data</a></div><h1>Random number stream</h1><p class="lede">Monster decisions, drift and drops share the PlayStation BIOS random stream. Idle time changes the seed when a nearby monster is active.</p><div class="entry"><nav class="outline" aria-label="On this page"><strong>On this page</strong><ul><li class="level-2"><a href="#generator-code">Generator</a></li><li class="level-2"><a href="#when-it-advances-measured">When it advances</a></li><li class="level-2"><a href="#consequences-code">Consequences</a></li></ul></nav><article><h2 id="generator-code">Generator <span class="badge code" title="Established by the program; runtime confirmation is identified separately">code</span></h2>
+<p>GAME.EXE calls BIOS A(2Fh) through the stub at <code>8005049c</code>. The BIOS stores the seed at <code>80009010</code> through <code>bfc0222c</code>. The generator advances <code>seed = seed × 0x41c64e6d + 0x3039</code> modulo 2³² and returns <code>(seed &gt;&gt; 16) &amp; 0x7fff</code>. GAME.EXE has 60 call sites for the stub and no <code>srand</code> stub.</p>
+<h2 id="when-it-advances-measured">When it advances <span class="badge measured" title="Predicted from the code, then checked in the running game">measured</span></h2>
+<p>In idle scenes with two or three active monsters, kf_DecideMelee, kf_EntityDecide and kf_EntityAI used about seven draws per update. Counts at those call sites matched the seed advances during the measured windows. The paused menu and a location with no active monsters used zero calls over 200 updates each.</p>
+<h2 id="consequences-code">Consequences <span class="badge code" title="Established by the program; runtime confirmation is identified separately">code</span></h2>
+<ul><li>The random drop test uses <code>rand() &gt;&gt; 7 ≤ chance</code>, giving <code>(chance + 1) / 256</code> for a valid drop item. Item and chance live at offsets 0x0b and 0x0c of the monster type record. Item 99 means no drop.</li><li>A hovering Phantom draws for melee before it updates velocity and spin. Melee uses one roll, or two if the first passes. While hovering, the next four values choose the signs of its x, z, y and spin increments in that order. Each movement velocity is clamped to ±100 units per update.</li></ul>
+<p>See <a href="../kf1/combat.html" title="One small formula decides every hit, yours and the monsters&#x27;. Strength works on both sides of it, armour is counted oddly, and poison resistance is a plain percentage.">Combat</a> and <a href="../kf1/monsters-by-floor.html" title="Every monster on every floor: HP, EXP, gold, attack and defence, the status effects they cause and the items they drop, with the real chances.">Monsters by floor</a> for encounters where these rules apply.</p><section class="related"><h2>Connections</h2><dl><dt>Affects</dt><dd><a href="../kf1/combat.html">Combat</a></dd></dl></section><details class="sources"><summary>Provenance</summary><ul><li><code>decomp/psx_lab/titles/kf1/docs/systems/enemies.md</code></li><li><code>decomp/play_lab/kf1/README.md</code></li></ul></details></article></div>
+</main>
+</body>
+</html>

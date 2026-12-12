@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Character activation and scheduling · Second Reading</title>
+<link rel="stylesheet" href="../style.css">
+<script defer src="../reference.js"></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site"><a class="name" href="../index.html">Second Reading</a>
+<nav aria-label="Reference"><a href="../index.html">Games</a>
+<a href="../general/index.html">Terminology</a></nav>
+<form action="../search.html" role="search">
+<label for="query">Search the reference</label>
+<input id="query" name="q" type="search" placeholder="Concept, name, or address" required>
+<button>Search</button>
+</form></header>
+<main id="main">
+<div class="crumb"><a href="index.html">Demon&#x27;s Souls</a> / <a href="index.html#actors">Characters and objects</a></div><h1>Character activation and scheduling</h1><p class="lede">A character&#x27;s resource lifecycle, draw-group result and update level gate different parts of a frame, including animation, collision, effects and damage.</p><div class="entry"><nav class="outline" aria-label="On this page"><strong>On this page</strong><ul><li class="level-2"><a href="#resource-lifecycle-code">Resource lifecycle</a></li><li class="level-2"><a href="#omission-level-code">Omission level</a></li><li class="level-2"><a href="#per-frame-lists-code">Per-frame lists</a></li></ul></nav><article><h2 id="resource-lifecycle-code">Resource lifecycle <span class="badge code" title="Established by the program; runtime confirmation is identified separately">code</span></h2>
+<p>ChrIns +8 stores 0 (inactive), 1 (waiting), 2 (active) or 3 (tearing down). Map update 0x348ef8 → 0x296818 → 0x27a158 runs this lifecycle. A request value of 2 at +0xc starts vt+0x18 and enters 1. Once vt+0x24 and the resource-ready check pass, vt+0x1c enters 2. A canceled waiting request can return to 0. State 3 runs vt+0x20 before returning to 0. Script backread overrides use +0x14 and +0x15. The death action latch is ActionCtrl +0x110 (getter 0x270240), independently of HP.</p>
+<h2 id="omission-level-code">Omission level <span class="badge code" title="Established by the program; runtime confirmation is identified separately">code</span></h2>
+<div class="table"><table><thead><tr><th>Input</th><th>Effect</th></tr></thead><tbody><tr><td>ChrIns +0x310 bit 0x80</td><td>Disable until the death action latch is set</td></tr><tr><td>Bit 0x100</td><td>Disable ordinary scheduling and the character hit resolver. SetDisable → 0x428d20 → 0x272e28 also refreshes collision via 0x2edd68</td></tr><tr><td>Bit 0x400000</td><td>Force the next omission pass toward level 0. Ordinary job eligibility is tested again</td></tr><tr><td>Bit 0x800000</td><td>Pin ChrIns +0xe4, set by ForceSetOmissionLevel 0x445838 → 0x4257f8</td></tr><tr><td>Bit 0x10000</td><td>Has stood on the ground. Enables distance fallback on draw-group miss</td></tr><tr><td>+0x36c…+0x378</td><td>The 128 draw-group bits, copied from the floor selected at +0x3a4</td></tr></tbody></table></div>
+<p>A group miss can still enter the ranked list, with visibility clear. A pinned −1 can keep visibility set. Drawing, main job eligibility and the effect library&#x27;s attachment checks therefore use different predicates. The local player test (vt+0x84, 0x274780) uses manager +0x1bc and forces its level to 0 after sorting.</p>
+<h2 id="per-frame-lists-code">Per-frame lists <span class="badge code" title="Established by the program; runtime confirmation is identified separately">code</span></h2>
+<div class="table"><table><thead><tr><th>First matching condition</th><th>List</th><th>Time step</th></tr></thead><tbody><tr><td>Disabled, blocked by death latch, lifecycle ≠ 2, level ≤ −1, or ChrIns +0x448 bit 0x10000</td><td>Off</td><td>Frame dt</td></tr><tr><td>Level 0</td><td>Full</td><td>Frame dt</td></tr><tr><td>Level N &gt; 0 and manager index modulo N equals manager +0x1dc modulo N</td><td>Full</td><td>N × frame dt</td></tr><tr><td>Other frames at level N &gt; 0</td><td>Skip</td><td>Frame dt</td></tr></tbody></table></div>
+<p>Full list v18 (<a href="../des/symbols/0x286020.html">0x286020</a>) advances AI, animation and root motion before physics. Full list v19 (<a href="../des/symbols/0x287460.html">0x287460</a>) follows physics and dispatches TAE events and action EzState when +0xe0 meets the threshold. 0x287d40 services attached effects and updates bone capsules. See <a href="../des/update-order.html" title="A full character update advances control and animation, schedules the worker physics step, and then dispatches animation events and state transitions.">Update order</a> and <a href="../des/action-pipeline.html" title="How an enemy&#x27;s choice becomes a swing that hits: the AI only asks for an animation id, the character&#x27;s EzState script plays it, a TAE event keeps a pooled attack object alive, and a pool pass after the character update sweeps its shape through Havok and sends each new target to a resolver picked by double dispatch.">Action pipeline</a>.</p>
+<p>The skip list takes 0x285fa0 → 0x2ebf90 for reduced update. The off list takes 0x286e38, which can run v25 with a single frame dt when HP &gt; 0 and the <a href="../des/special-effects.html" title="Each character has a list of parameterized effects with HP conditions, periodic firing, duration, and stat readers. The same system handles equipment modifiers, heals and soul form.">SpEffect list</a> has its indicator byte set. Both lists can reach maintenance 0x275f98. The character hit resolver <a href="../des/symbols/0x3273b0.html">0x3273b0</a> rejects level −1 but has no test of positive-level phase. Script HP setters and other resolver kinds have separate behavior.</p>
+<p>Palace captures distinguished level 0 (150 full calls in 150 frames), level 2 (75 full and 75 skip calls) and level −1 (off calls only). Level 5&#x27;s divisor and enlarged dt come from the code. <span class="badge measured" title="Predicted from the code, then checked in the running game">measured</span> <span class="badge code" title="Established by the program; runtime confirmation is identified separately">code</span></p><section class="related"><h2>Connections</h2><dl><dt>Area example</dt><dd><a href="../des/boletarian-palace-1-1.html">Boletarian Palace 1-1</a></dd></dl></section><section class="related"><h2>Referenced by</h2><ul class="compact"><li><a href="../des/update-order.html">Update order</a></li></ul></section><details class="sources"><summary>Provenance</summary><ul><li><code>decomp/ps3_lab/titles/demons_souls/docs/chr_activation.md</code></li></ul></details></article></div>
+</main>
+</body>
+</html>

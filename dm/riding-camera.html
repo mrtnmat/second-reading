@@ -5,32 +5,28 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Riding camera · Second Reading</title>
 <link rel="stylesheet" href="../style.css">
+<script defer src="../reference.js"></script>
 </head>
 <body>
+<a class="skip" href="#main">Skip to content</a>
 <header class="site"><a class="name" href="../index.html">Second Reading</a>
-<a href="../all.html">All pages</a><a href="../categories.html">Categories</a>
-<a href="../recent.html">Recent changes</a><a href="../wanted.html">Wanted pages</a></header>
-<main>
-<h1>Riding camera</h1>
-<p class="meta"><a href="index.html">Dave Mirra Freestyle BMX</a> · revised 2026-11-26</p>
-<p class="lede">What is known of the riding camera: its matrix and position at the riding mark (about 300 behind and 125 above the rider, 14.3° down), the projection H = 549 for a 512×480 draw area (47.2° vertical), and the camera update&#x27;s sound call; the follow logic itself is not read.</p>
-<p>The follow logic (how the camera chases the rider) is not read; it is an open item of the riding work. What is known:</p>
+<nav aria-label="Reference"><a href="../index.html">Games</a>
+<a href="../general/index.html">Terminology</a></nav>
+<form action="../search.html" role="search">
+<label for="query">Search the reference</label>
+<input id="query" name="q" type="search" placeholder="Concept, name, or address" required>
+<button>Search</button>
+</form></header>
+<main id="main">
+<div class="crumb"><a href="index.html">Dave Mirra Freestyle BMX</a> / <a href="index.html#world">World and places</a></div><h1>Riding camera</h1><p class="lede">What is known of the riding camera: its matrix and position at the riding mark (about 300 behind and 125 above the rider, 14.3° down), the projection H = 549 for a 512×480 draw area (47.2° vertical), and the camera update&#x27;s sound call; the follow logic itself is not read.</p><div class="entry"><nav class="outline" aria-label="On this page"><strong>On this page</strong><ul><li class="level-2"><a href="#at-the-riding-mark-measured">At the riding mark</a></li><li class="level-2"><a href="#users-of-the-camera-record-code">Users of the camera record</a></li></ul></nav><article><p>The follow logic (how the camera chases the rider) is not read; it is an open item of the riding work. What is known:</p>
 <h2 id="at-the-riding-mark-measured">At the riding mark <span class="badge measured" title="Predicted from the code, then checked in the running game">measured</span></h2>
 <p>RAM of the original at frame 8383 (Greenville Dirt, &quot;Vail Trails&quot;):</p>
 <div class="table"><table><thead><tr><th>Address</th><th>Value</th></tr></thead><tbody><tr><td><code>8007e564</code></td><td>world-to-camera rotation (s16 4.12), rows (0, 0, −1), (−0.247, 0.969, 0), (0.969, 0.247, 0): forward +X, 14.3° down, determinant +1</td></tr><tr><td><code>8007e5d4</code></td><td>position (−2500.75, −446.7, −3790.9) in 16.16: about 300 behind and 125 above the rider</td></tr><tr><td><code>80088388</code></td><td>the value <code>SetGeomScreen</code> gets (<code>8003e74c</code>): <strong>H = 549</strong></td></tr><tr><td><code>8007e5f0</code></td><td>draw area 512 × 480</td></tr></tbody></table></div>
 <p>With H on both axes over 480 lines the vertical field of view is 2·atan(240/549) = <strong>47.2°</strong>. The port&#x27;s <code>--compare</code> scores its view from that camera against the Mednafen frame (grey correlation, rider masked): 0.732 at 47°, falling to 0.666/0.683 at 46°/48° and 0.62 at 50°; a 512 × 240 square-pixel projection peaks at only 0.56. So the original projects for 512 × 480 and the TV stretches the picture horizontally by 1.25 <span class="badge measured" title="Predicted from the code, then checked in the running game">measured</span>.</p>
 <p>The world is Y-down, right-handed, drawn with +X to the right of +Z.</p>
-<h2 id="users-of-the-camera-record-code">Users of the camera record <span class="badge code" title="Follows from reading the program; not yet checked in the running game">in the code</span></h2>
+<h2 id="users-of-the-camera-record-code">Users of the camera record <span class="badge code" title="Established by the program; runtime confirmation is identified separately">code</span></h2>
 <ul><li>The <a href="../dm/sky.html" title="The park&#x27;s sky: a gradient from BGEN colours down to a horizon that follows the camera&#x27;s pitch, and a row of panorama tiles from the PANO chunk scrolled by the camera&#x27;s yaw, drawn behind everything in order-table slot 0x5ff.">Sky</a>&#x27;s horizon reads the camera&#x27;s forward y from the camera record&#x27;s basis at +0x60..+0x68 (&gt;&gt; 4); the panorama scrolls with the yaw.</li><li>The riding camera&#x27;s update <code>800cfa6c</code> calls sound event 0xfa1 with its position (+0x10) every update: in levels 4 and 7 it switches indoor and outdoor reverb and the loops&#x27; volumes (<a href="../dm/sound.html#level-loops-and-reverb-code" title="Dave Mirra&#x27;s sound: the ZSD banks loaded per state, 24 SPU voices behind 64 channel handles, a 3D layer with 2,500-unit range and a pan quirk, the event dispatcher&#x27;s table, level loop tracks and reverb, and the silent sounds (tricks, banking, the water crash).">DM sound § Level loops and reverb</a>).</li><li>Lighting turns each light into camera space with <code>8007e564</code> (<a href="../dm/rider-lighting-and-shadow.html" title="The rider and bike are lit per vertex by GTE NCCT with the map&#x27;s three lights and a back colour from a ground sample; the rider casts a shadow of 14 subtractive blobs between body points dropped to the ground.">Rider lighting and shadow</a>); actors multiply their rotation by the camera (<code>8004b1c4</code>, <a href="../dm/motions-and-pose.html" title="The motion bank (MOTION.ZAL, 238 clips in the original): clips of rate records in two channels (rider body and bike), played one tick per 30 Hz update, and the part-rotation rules that pose and draw the rider and bike.">Motions and pose</a>); level of detail is chosen by the camera&#x27;s distance to each piece (<a href="../dm/level-geometry.html" title="How a park&#x27;s geometry is stored: map archives of FORM/ZBSP pieces with VERT and FACE chunks and BMP materials, face flags (hidden, two-sided, semi-transparent), the material mapping and the level-of-detail objects; the whole map is resident in RAM while riding.">Level geometry</a>).</li><li>The PC build&#x27;s assert paths name a <code>camera.c</code> beside <code>physics.c</code>, <code>rider.c</code> and <code>replay.c</code> under <code>C:\zaxis\Bmx\Src\com\</code> (<a href="../dm/pc-release.html" title="The European Windows release (2000): an InstallShield disc, a SecuROM-wrapped MSVC 6 executable from the same game sources, riding the same code paths and tables at the same 30 Hz but in floats instead of 16.16 fixed point.">PC release</a>).</li></ul>
-<p>Early riding probes (step 5) saw values that follow the rider and also turn with LEFT/RIGHT {reading: camera and rider-relative words}; the camera at the riding mark is one of those blind position hits.</p>
-<section class="foot">
-<h2>Sources</h2>
-<ul><li><code>decomp/psx_lab/titles/dave_mirra/docs/06_levels.md</code></li><li><code>decomp/psx_lab/titles/dave_mirra/docs/10_sound.md</code></li><li><code>decomp/psx_lab/titles/dave_mirra/docs/08_riding.md</code></li></ul>
-<p>Categories: <a href="../category/levels.html">Levels</a>, <a href="../category/riding.html">Riding</a></p>
-<h2>Links here</h2>
-<ul class="list cols"><li><a href="../dm/level-geometry.html">Level geometry</a></li><li><a href="../dm/particles-and-effects.html">Particles and effects</a></li><li><a href="../dm/sky.html">Sky</a></li></ul>
-</section>
+<p>Early riding probes (step 5) saw values that follow the rider and also turn with LEFT/RIGHT {reading: camera and rider-relative words}; the camera at the riding mark is one of those blind position hits.</p><section class="related"><h2>Referenced by</h2><ul class="compact"><li><a href="../dm/level-geometry.html">Level geometry</a></li><li><a href="../dm/particles-and-effects.html">Particles and effects</a></li><li><a href="../dm/sky.html">Sky</a></li></ul></section><details class="sources"><summary>Provenance</summary><ul><li><code>decomp/psx_lab/titles/dave_mirra/docs/06_levels.md</code></li><li><code>decomp/psx_lab/titles/dave_mirra/docs/10_sound.md</code></li><li><code>decomp/psx_lab/titles/dave_mirra/docs/08_riding.md</code></li></ul></details></article></div>
 </main>
-<footer>Built 2026-12-12 08:07.</footer>
 </body>
 </html>

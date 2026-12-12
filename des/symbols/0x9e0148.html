@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>event flag set/clear · 0x9e0148 · Second Reading</title>
+<link rel="stylesheet" href="../../style.css">
+<script defer src="../../reference.js"></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site"><a class="name" href="../../index.html">Second Reading</a>
+<nav aria-label="Reference"><a href="../../index.html">Games</a>
+<a href="../../general/index.html">Terminology</a></nav>
+<form action="../../search.html" role="search">
+<label for="query">Search the reference</label>
+<input id="query" name="q" type="search" placeholder="Concept, name, or address" required>
+<button>Search</button>
+</form></header>
+<main id="main">
+<div class="crumb"><a href="../index.html">Demon&#x27;s Souls</a> / <a href="index.html">Implementation index</a></div><h1>event flag set/clear · 0x9e0148</h1><p class="scope">BLUS30443 v1.00 · PPU · Function</p><p class="lede">sys_mutex_lock (sc 0x66); bit31 = v; if v and bit30: sys_cond_signal_all (sc 0x6d), clear bit30; sys_mutex_unlock (sc 0x68)</p><p>Index status: confirmed</p><div class="table" tabindex="0" role="region" aria-label="Interface"><table><caption>Interface</caption><thead><tr><th scope="col">Property</th><th scope="col">Value</th></tr></thead><tbody><tr><td>Address</td><td><a href="../../des/symbols/0x9e0148.html">0x9e0148</a></td></tr><tr><td>Owner or slot</td><td>flag object (+4 sys_mutex id, +8 sys_cond id, +0xc bit31 flag, bit30 waiter)</td></tr><tr><td>Inputs</td><td>flag, v</td></tr><tr><td>Callers</td><td><a href="../../des/symbols/0x2a6e28.html">0x2a6e28</a> (v 0), <a href="../../des/symbols/0x2a6aa8.html">0x2a6aa8</a> (v 1)</td></tr></tbody></table></div><details class="sources"><summary>Provenance</summary><p>disasm, LV2 syscall numbers</p><ul><li><code>decomp/ps3_lab/titles/demons_souls/docs/action_index.json</code></li></ul></details>
+</main>
+</body>
+</html>

@@ -5,30 +5,26 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Debug title menu · Second Reading</title>
 <link rel="stylesheet" href="../style.css">
+<script defer src="../reference.js"></script>
 </head>
 <body>
+<a class="skip" href="#main">Skip to content</a>
 <header class="site"><a class="name" href="../index.html">Second Reading</a>
-<a href="../all.html">All pages</a><a href="../categories.html">Categories</a>
-<a href="../recent.html">Recent changes</a><a href="../wanted.html">Wanted pages</a></header>
-<main>
-<h1>Debug title menu</h1>
-<p class="meta"><a href="index.html">Demon&#x27;s Souls</a> · revised 2026-11-25</p>
-<p class="lede">The game&#x27;s own developer menu, still in the US release and reachable by swapping one call; its Walk Through entry loads any map directly with a playable character.</p>
-<p>The US release still carries a developer title menu. Calling 0x15C878 in place of 0x18B7D0 at 0x16F444 shows it, the same swap as gibbed&#x27;s DemonsSoulsDebug tools <span class="badge measured" title="Predicted from the code, then checked in the running game">measured</span>. Our plugin <code>plugin/debug_title_menu.c</code> makes the swap; the menu is up about 4.5 s into a run, and this title loads no save.</p>
+<nav aria-label="Reference"><a href="../index.html">Games</a>
+<a href="../general/index.html">Terminology</a></nav>
+<form action="../search.html" role="search">
+<label for="query">Search the reference</label>
+<input id="query" name="q" type="search" placeholder="Concept, name, or address" required>
+<button>Search</button>
+</form></header>
+<main id="main">
+<div class="crumb"><a href="index.html">Demon&#x27;s Souls</a> / <a href="index.html#runtime">Program and data</a></div><h1>Debug title menu</h1><p class="lede">The game&#x27;s own developer menu, still in the US release and reachable by swapping one call; its Walk Through entry loads any map directly with a playable character.</p><div class="entry"><nav class="outline" aria-label="On this page"><strong>On this page</strong><ul><li class="level-2"><a href="#entries">Entries</a></li><li class="level-2"><a href="#the-debug-map-start">The debug map start</a></li></ul></nav><article><p>The US release still carries a developer title menu. Calling 0x15C878 in place of 0x18B7D0 at 0x16F444 shows it, the same swap as gibbed&#x27;s DemonsSoulsDebug tools <span class="badge measured" title="Predicted from the code, then checked in the running game">measured</span>. Our plugin <code>plugin/debug_title_menu.c</code> makes the swap; the menu is up about 4.5 s into a run, and this title loads no save.</p>
 <h2 id="entries">Entries</h2>
 <div class="table"><table><thead><tr><th>Entry</th><th>What</th></tr></thead><tbody><tr><td>00 Model Viewer</td><td>CROSS opens a 62-page parts list</td></tr><tr><td>02 Walk Through (ムーブマップ)</td><td>map list, 10 pages: m01 Nexus, m02–m07 the worlds, m08_00–02 the tutorial, m99 test maps</td></tr><tr><td>05</td><td>SFX test</td></tr><tr><td>06</td><td>Network</td></tr><tr><td>08</td><td>FaceGen</td></tr><tr><td>09</td><td>TitleList</td></tr><tr><td>10</td><td>Title (FS debug server)</td></tr><tr><td>11</td><td>Title (SCE server)</td></tr></tbody></table></div>
 <h2 id="the-debug-map-start">The debug map start</h2>
 <p>Walk Through → page 8 → <code>m08_01_00_00.msb (チュートリアル11【砦】)</code> loads the <a href="../des/vanguard.html" title="The tutorial boss of m08_01, model c1030 with NpcParam 103000 (HP 1200 × 1.55 = 1860). Its AI picks one of six attacks by distance and HP; its clubs and feet carry hit volumes placed on FLVER dummies, reproduced from the game files within 0.1 mm.">Vanguard</a> map directly: a playable character with the HUD stands at (29.23, 1.50, −17.87), block 8,1, about 22 s into the run <span class="badge measured" title="Predicted from the code, then checked in the running game">measured</span>. No save is read or written. Most Demon&#x27;s Souls recordings start here; its character has every stat at 50, the Fluted armour set, a Broadsword +10 and a Kite Shield (see <a href="../des/player-stats.html" title="How the eight stats become maximum HP, MP and stamina and the physical, magic and fire defences, read from the code and fitted to the debug start&#x27;s recorded values.">Player stats</a>).</p>
 <p>Because no profile is loaded, the save slot is −1, so the save requests the map load makes are dropped (see <a href="../des/saving.html" title="Save requests are polled each frame and written by a job thread. The character record stores stats, equipment, inventory, map-state bits and conditional position data.">Saving</a>) <span class="badge measured" title="Predicted from the code, then checked in the running game">measured</span>.</p>
-<p>Long teleports inside this map land on the floor within about 2 s with the place drawn: four hops of 50–85 m, 12–20 m up or down, including into the arena, where the Vanguard&#x27;s HP bar appeared and it knocked the player down <span class="badge measured" title="Predicted from the code, then checked in the running game">measured</span>.</p>
-<section class="foot">
-<h2>Sources</h2>
-<ul><li><code>decomp/ps3_lab/titles/demons_souls/docs/recomp_build.md</code></li><li><code>decomp/ps3_lab/titles/demons_souls/docs/save.md</code></li></ul>
-<p>Categories: <a href="../category/tools.html">Tools</a>, <a href="../category/platform.html">Platform</a></p>
-<h2>Links here</h2>
-<ul class="list cols"><li><a href="../des/havok-in-the-game.html">Havok in the game</a></li><li><a href="../des/player-and-enemy-code.html">Player and enemy code</a></li><li><a href="../des/probe-runner-and-plugins.html">Probe runner and plugins</a></li><li><a href="../des/saving.html">Saving</a></li><li><a href="../des/sound.html">Sound</a></li><li><a href="../des/stamina.html">Stamina</a></li><li><a href="../des/update-order.html">Update order</a></li></ul>
-</section>
+<p>Long teleports inside this map land on the floor within about 2 s with the place drawn: four hops of 50–85 m, 12–20 m up or down, including into the arena, where the Vanguard&#x27;s HP bar appeared and it knocked the player down <span class="badge measured" title="Predicted from the code, then checked in the running game">measured</span>.</p><section class="related"><h2>Referenced by</h2><ul class="compact"><li><a href="../des/havok-in-the-game.html">Havok in the game</a></li><li><a href="../des/player-and-enemy-code.html">Player and enemy code</a></li><li><a href="../des/saving.html">Saving</a></li><li><a href="../des/sound.html">Sound</a></li><li><a href="../des/stamina.html">Stamina</a></li><li><a href="../des/update-order.html">Update order</a></li></ul></section><details class="sources"><summary>Provenance</summary><ul><li><code>decomp/ps3_lab/titles/demons_souls/docs/recomp_build.md</code></li><li><code>decomp/ps3_lab/titles/demons_souls/docs/save.md</code></li></ul></details></article></div>
 </main>
-<footer>Built 2026-12-12 08:07.</footer>
 </body>
 </html>
